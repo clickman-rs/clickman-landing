@@ -1,0 +1,44 @@
+---
+import Base from '../layouts/Base.astro';
+import { plans, cloud } from '../config';
+---
+
+<Base title="Start free. Grow with events."
+  ><section class="page-head">
+    <div class="eyebrow">CLICKMAN CLOUD / PLANS</div><h1>Start with your first events</h1><p>
+      One organization. Multiple projects. A monthly event allowance shared across your team.
+    </p>
+  </section><div class="plans">
+    {
+      plans.map((plan) => (
+        <article class="choice">
+          <>
+            <span class="mono muted">{plan.name.toUpperCase()}</span>
+            <h3>{plan.price}</h3>
+            <p>{plan.detail}</p>
+            <p>
+              <strong>{plan.budget.toLocaleString('en-US')}</strong> events / month
+            </p>
+            <ul>
+              {plan.features.map((feature) => (
+                <li>{feature}</li>
+              ))}
+            </ul>
+            <a class="button" href={cloud}>
+              {plan.name === 'Free' ? 'Start free' : 'View upgrade options'} ↗
+            </a>
+          </>
+        </article>
+      ))
+    }
+  </div><div class="prose mt-8">
+    <p>
+      The paid price and currency are shown in Stripe Checkout before subscribing. Billing and
+      cancellation are managed from the organization. Allowances reset on the first day of each
+      month, UTC.
+    </p><h2>Prefer to self-host?</h2><p>
+      The open-source core has no subscription event allowance. You run its databases and
+      infrastructure. <a href="/docs/self-host">Read the self-hosting guide.</a>
+    </p>
+  </div></Base
+>

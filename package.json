@@ -1,0 +1,35 @@
+{
+  "name": "clickman-landing",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.2",
+  "scripts": {
+    "dev": "astro dev --host 127.0.0.1",
+    "build": "node scripts/prepare-sdk.mjs && astro build",
+    "preview": "astro preview --host 127.0.0.1",
+    "check": "astro check",
+    "test": "playwright test",
+    "format:check": "prettier --check src tests scripts *.json *.mjs *.ts *.md .github"
+  },
+  "dependencies": {
+    "astro": "5.18.0",
+    "@astrojs/sitemap": "3.7.3",
+    "@astrojs/svelte": "7.2.5",
+    "@clickman/dashboard": "file:vendor/clickman-dashboard-0.2.1.tgz",
+    "@tailwindcss/vite": "4.2.1",
+    "tailwindcss": "4.2.1",
+    "svelte": "^5.57.2",
+    "cachebay": "0.11.3",
+    "graphql": "^16.11.0"
+  },
+  "devDependencies": {
+    "@astrojs/check": "0.9.10",
+    "@playwright/test": "^1.55.0",
+    "@types/node": "^22.20.5",
+    "typescript": "^5.9.2",
+    "prettier": "^3.9.9",
+    "prettier-plugin-astro": "^0.14.1",
+    "prettier-plugin-svelte": "^4.1.1"
+  }
+}

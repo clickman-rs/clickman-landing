@@ -1,0 +1,15 @@
+---
+import Base from '../layouts/Base.astro';
+import Demo from '../components/Demo.svelte';
+---
+
+<Base title="Explore the dashboard" wide
+  ><section class="page-head">
+    <div class="eyebrow">INTERACTIVE DEMO / EXAMPLE DATA</div><h1>Walk through the numbers</h1><p>
+      A read-only example storefront. Explore activity, retention, funnels and a saved audience. All
+      data is fictional and stays in your browser.
+    </p>
+  </section><div class="demo-frame">
+    <Demo client:only="svelte"><p slot="fallback">Loading the example dashboard…</p></Demo>
+  </div></Base
+>

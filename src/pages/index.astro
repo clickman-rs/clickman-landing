@@ -1,0 +1,150 @@
+---
+import Base from '../layouts/Base.astro';
+import { cloud, source } from '../config';
+const steps = [
+  ['Product viewed', 4820, 100],
+  ['Added to cart', 2387, 49.5],
+  ['Checkout started', 1749, 36.3],
+  ['Order completed', 1135, 23.5],
+];
+---
+
+<Base title="Know where people drop off">
+  <section class="hero">
+    <div>
+      <div class="eyebrow"><span class="status-dot"></span> OPEN-SOURCE PRODUCT ANALYTICS</div><h1>
+        Know where people<br />drop off
+      </h1><p>
+        Follow the journey from the first event to the next action. See the funnel. Save the
+        audience. Send the webhook.
+      </p><div class="actions">
+        <a class="button" href={cloud}>Start with Cloud <span aria-hidden="true">↗</span></a><a
+          class="button secondary"
+          href="/demo">Explore the demo <span aria-hidden="true">→</span></a
+        >
+      </div>
+    </div><div class="hero-note">
+      <span class="mono">YOUR EVENTS. YOUR INFRASTRUCTURE.</span><p>
+        Run the Rust core yourself.<br />Or let Clickman Cloud handle the rest.
+      </p>
+    </div>
+  </section>
+  <div class="product" aria-label="Illustrative checkout funnel">
+    <div class="product-bar">
+      <span>Storefront <span class="muted">/ Checkout</span></span><span class="badge"
+        >EXAMPLE DATA · 30 DAYS</span
+      >
+    </div><div class="product-grid">
+      <div class="product-nav">
+        <span>Overview</span><span>Retention</span><span class="selected">Funnels</span><span
+          >Segments</span
+        ><span>Settings</span>
+      </div><div class="product-body">
+        <div class="metric-row">
+          <div>
+            <span class="mono muted">FUNNEL / CHECKOUT</span><h3>From browsing to buying</h3>
+          </div><div>
+            <div class="metric-value">23.5<span class="text-xl">%</span></div><span
+              class="metric-label">of visitors completed</span
+            >
+          </div>
+        </div>{
+          steps.map(([name, count, width]) => (
+            <div class="funnel-row">
+              <>
+                <span>{name}</span>
+                <div class="funnel-track">
+                  <div class="funnel-fill" style={`width:${width}%`} />
+                </div>
+                <span class="funnel-count">{Number(count).toLocaleString('en-US')}</span>
+              </>
+            </div>
+          ))
+        }<div class="product-bottom">
+          <span>↳ Checkout started, no purchase after 24h</span><span>Save as a segment →</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="stack-row">
+    <span>One analytics core. Standalone, embedded, or Cloud.</span><span
+      >Rust &nbsp; / &nbsp; PostgreSQL &nbsp; / &nbsp; ClickHouse &nbsp; / &nbsp; Svelte</span
+    >
+  </div>
+  <section class="section">
+    <div class="section-title">
+      <h2>From a number<br />to a next step</h2><p>
+        Activity tells you what changed. Funnels tell you where. Segments let you act on it.
+      </p>
+    </div><div class="features">
+      <article>
+        <span class="feature-number">01</span><h3>See the whole journey</h3><p>
+          Read activity and retention. Build ordered funnels with event filters and a time window.
+        </p>
+      </article><article>
+        <span class="feature-number">02</span><h3>Keep an audience ready</h3><p>
+          Save a funnel stage, an event audience, or a missing follow-up after a delay.
+        </p>
+      </article><article>
+        <span class="feature-number">03</span><h3>Act when someone enters</h3><p>
+          Send a signed webhook on segment entry. Connect your backend or a Zapier Catch Hook.
+        </p>
+      </article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-title">
+      <h2>Choose where<br />Clickman runs</h2><p>
+        The same analytics kernel sits underneath both paths. Pick the operational setup that fits
+        your team.
+      </p>
+    </div><div class="choice-grid">
+      <article class="choice">
+        <span class="mono muted">OPEN SOURCE / SELF-HOSTED</span><h3>Run it your way</h3><p>
+          Your database, your deployment. Use the standalone dashboard or embed it inside your
+          Svelte application.
+        </p><ul>
+          <li>Rust library and server</li><li>PostgreSQL or ClickHouse analytics</li><li>
+            Headless API and shared dashboard
+          </li>
+        </ul><a class="button secondary" href="/docs/self-host">Read the setup guide →</a>
+      </article><article class="choice cloud">
+        <span class="mono muted">CLICKMAN CLOUD</span><h3>Bring your team</h3><p>
+          Create an organization, connect your projects and invite people with the right access.
+        </p><ul>
+          <li>Organizations and project roles</li><li>Free and paid event allowances</li><li>
+            Ask about funnels in the browser assistant
+          </li>
+        </ul><a class="button" href={cloud}>Start free ↗</a>
+      </article>
+    </div>
+  </section>
+  <section class="section">
+    <div class="section-title">
+      <h2>A few lines.<br />Your first event.</h2><p>
+        The browser SDK keeps a durable queue and filters sensitive properties before storage. You
+        decide when to collect.
+      </p>
+    </div><pre><code>{`import { createClickman } from '/vendor/clickman.js';
+
+const analytics = createClickman({
+  endpoint: 'https://analytics.example.com',
+  writeKey: 'your-public-web-source-key',
+  consent: true,
+});
+
+await analytics.track('checkout_started', { plan: 'paid' });`}</code></pre><a
+      class="mt-6 inline-block text-sm"
+      href="/docs/javascript">Connect the JavaScript SDK →</a
+    >
+  </section>
+  <section class="cta">
+    <span class="eyebrow justify-center">START WITH A QUESTION</span><h2>
+      What happens after the first click?
+    </h2><div class="actions">
+      <a class="button" href="/demo">Open the demo →</a><a class="button secondary" href={source}
+        >Explore the source ↗</a
+      >
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,63 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../content/guides';
+import { source, sdkSource, cloud } from '../../config';
+export function getStaticPaths() {
+  return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
+}
+const { guide } = Astro.props;
+---
+
+<Base title={guide.title} description={guide.description}
+  ><section class="page-head">
+    <a class="eyebrow" href="/docs">← DOCUMENTATION</a><h1>{guide.title}</h1><p>
+      {guide.description}
+    </p>
+  </section><article class="prose">
+    {
+      guide.slug === 'javascript' && (
+        <p>
+          Download the built{' '}
+          <a href="/sdk/clickman.js" download>
+            browser module
+          </a>
+          ,{' '}
+          <a href="/sdk/clickman.global.js" download>
+            plain script
+          </a>
+          , or{' '}
+          <a href="/sdk/clickman-js-0.1.0.tgz" download>
+            package archive
+          </a>
+          .
+        </p>
+      )
+    }
+    {
+      guide.sections.map((section) => (
+        <section>
+          <p>{section.text}</p>
+          {'code' in section && section.code && (
+            <pre>
+              <code>{section.code}</code>
+            </pre>
+          )}
+        </section>
+      ))
+    }
+    {
+      guide.slug === 'cloud' ? (
+        <p>
+          <a href={cloud === '/docs/cloud' ? '/pricing' : cloud}>
+            {cloud === '/docs/cloud' ? 'Compare Cloud plans →' : 'Create a Cloud account →'}
+          </a>
+        </p>
+      ) : (
+        <p>
+          Source and full reference:{' '}
+          <a href={guide.slug === 'javascript' ? sdkSource : source}>GitHub repository ↗</a>
+        </p>
+      )
+    }
+  </article></Base
+>

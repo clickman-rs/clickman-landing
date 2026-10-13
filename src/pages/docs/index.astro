@@ -1,0 +1,24 @@
+---
+import Base from '../../layouts/Base.astro';
+import { guides } from '../../content/guides';
+---
+
+<Base title="Connect and run Clickman"
+  ><section class="page-head">
+    <div class="eyebrow">DOCUMENTATION</div><h1>Make your first event count</h1><p>
+      Start with Cloud or your own server. Connect your product, then build the question you want to
+      answer.
+    </p>
+  </section><div class="docs-list">
+    {
+      guides.map((guide) => (
+        <a href={`/docs/${guide.slug}`}>
+          <>
+            <h2>{guide.title} →</h2>
+            <p>{guide.description}</p>
+          </>
+        </a>
+      ))
+    }
+  </div></Base
+>
