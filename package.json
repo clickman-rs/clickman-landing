@@ -16,7 +16,7 @@
     "astro": "5.18.0",
     "@astrojs/sitemap": "3.7.3",
     "@astrojs/svelte": "7.2.5",
-    "@clickman/dashboard": "file:vendor/clickman-dashboard-0.2.1.tgz",
+    "@clickman/dashboard": "file:vendor/clickman-dashboard-0.2.2.tgz",
     "@tailwindcss/vite": "4.2.1",
     "tailwindcss": "4.2.1",
     "svelte": "^5.57.2",

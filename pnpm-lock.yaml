@@ -15,8 +15,8 @@ importers:
         specifier: 7.2.5
         version: 7.2.5(@types/node@22.20.5)(astro@5.18.0(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.31.1)(rollup@4.64.6)(typescript@5.9.3)(yaml@2.9.1))(jiti@2.7.0)(lightningcss@1.31.1)(svelte@5.57.2)(typescript@5.9.3)(yaml@2.9.1)
       '@clickman/dashboard':
-        specifier: file:vendor/clickman-dashboard-0.2.1.tgz
-        version: file:vendor/clickman-dashboard-0.2.1.tgz(cachebay@0.11.3(graphql@16.14.2)(svelte@5.57.2))(graphql@16.14.2)(svelte@5.57.2)
+        specifier: file:vendor/clickman-dashboard-0.2.2.tgz
+        version: file:vendor/clickman-dashboard-0.2.2.tgz(cachebay@0.11.3(graphql@16.14.2)(svelte@5.57.2))(graphql@16.14.2)(svelte@5.57.2)
       '@tailwindcss/vite':
         specifier: 4.2.1
         version: 4.2.1(vite@6.4.4(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.31.1)(yaml@2.9.1))
@@ -134,9 +134,9 @@ packages:
     resolution: {integrity: sha512-CuNiSqg7+e1cO/GjffyMOm5Tt2jUF9CWHHnvQ/UkqvtkGfHdgwEC0wpmq7fkN3gxwpRnrAN0WzO3vREKmNolMQ==}
     engines: {node: '>=18'}
 
-  '@clickman/dashboard@file:vendor/clickman-dashboard-0.2.1.tgz':
-    resolution: {integrity: sha512-9k7mW+wbth/42eacHpdtT9M7Zud0ePGdVjQR/3x8RE9qUJPwf01rvBiZUuvuegVtAUm8sulELYlQHzqSB4DoaQ==, tarball: file:vendor/clickman-dashboard-0.2.1.tgz}
-    version: 0.2.1
+  '@clickman/dashboard@file:vendor/clickman-dashboard-0.2.2.tgz':
+    resolution: {integrity: sha512-F6Ko54kOrtAe/xbsamLRbqR/KSxLlRg89NxwZM7W5NJo5d3jQS3xSd2s5xRhJSu7UUhT98RP0oj4nxBgzI+C1g==, tarball: file:vendor/clickman-dashboard-0.2.2.tgz}
+    version: 0.2.2
     peerDependencies:
       cachebay: ^0.11.3
       graphql: ^16.11.0
@@ -2547,7 +2547,7 @@ snapshots:
     dependencies:
       fontkitten: 1.0.3
 
-  '@clickman/dashboard@file:vendor/clickman-dashboard-0.2.1.tgz(cachebay@0.11.3(graphql@16.14.2)(svelte@5.57.2))(graphql@16.14.2)(svelte@5.57.2)':
+  '@clickman/dashboard@file:vendor/clickman-dashboard-0.2.2.tgz(cachebay@0.11.3(graphql@16.14.2)(svelte@5.57.2))(graphql@16.14.2)(svelte@5.57.2)':
     dependencies:
       '@graphql-typed-document-node/core': 3.2.0(graphql@16.14.2)
       cachebay: 0.11.3(graphql@16.14.2)(svelte@5.57.2)

@@ -34,3 +34,8 @@ serves `docs/self-host.html`, without a trailing slash). `_headers` covers
 static assets. The demo archive in `vendor/` is committed as a portable build
 input; refresh it from `clickman-server/packages/dashboard` using `pnpm pack`
 when the shared component changes. No unpublished npm package is required.
+
+The static `/docs/mcp` guide explains the core stdio executable, authenticated
+GraphQL endpoints and optional writes. Documentation renders section headings
+and a contents navigation; the demo's data and Cachebay setup live in
+`src/lib/demo.ts` separately from its Svelte host component.

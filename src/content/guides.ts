@@ -1,4 +1,10 @@
-export const guides = [
+export interface Guide {
+  slug: string;
+  title: string;
+  description: string;
+  sections: { title: string; text: string; code?: string }[];
+}
+export const guides: Guide[] = [
   {
     slug: 'self-host',
     title: 'Run the Rust core',
@@ -73,6 +79,49 @@ export const guides = [
       {
         title: 'Review deliveries',
         text: 'Failures remain in a persistent outbox with retry backoff. Review the delivery log and replay after correcting a receiver. Historical members are silent unless backfill is explicitly enabled. Changing a rule starts a new evaluation revision.',
+      },
+    ],
+  },
+  {
+    slug: 'mcp',
+    title: 'Connect your assistant with MCP',
+    description: 'Read analytics and preview changes from an MCP-compatible client.',
+    sections: [
+      {
+        title: 'Build the bridge',
+        text: 'The open-source Rust workspace includes a local MCP process. Your MCP client starts it and talks over stdio; Clickman does not need a new public listener or a model provider.',
+        code: 'git clone https://github.com/lockvoid/clickman-server.git\ncd clickman-server\ncargo build --release --locked -p clickman-mcp-server',
+      },
+      {
+        title: 'Connect your analytics host',
+        text: 'Set the MCP command to the absolute path of target/release/clickman-mcp-server and configure the authorized GraphQL endpoint. For self-hosted Clickman, supply a reader access token through your MCP client’s private environment. Source write keys cannot read analytics. Keep authentication values in private client configuration.',
+        code: JSON.stringify(
+          {
+            mcpServers: {
+              clickman: {
+                command: '/absolute/path/clickman-server/target/release/clickman-mcp-server',
+                env: {
+                  CLICKMAN_MCP_GRAPHQL_ENDPOINT: 'https://analytics.example.com/graphql',
+                  CLICKMAN_MCP_ALLOW_WRITES: '0',
+                },
+              },
+            },
+          },
+          null,
+          2,
+        ),
+      },
+      {
+        title: 'Read and preview',
+        text: 'List accessible projects, inspect cached activity, retention, event totals, funnels and segments. Ask the assistant to preview a funnel or segment proposal. Reports are worker-computed snapshots; their timestamps tell you when the data was refreshed. A preview validates a definition and does not estimate membership or change data.',
+      },
+      {
+        title: 'Review changes before saving',
+        text: 'The bridge is read-only by default. Set CLICKMAN_MCP_ALLOW_WRITES=1 to expose funnel and segment saves, then configure your MCP client to request approval before each write. Current project-admin permissions still apply. Segment saves keep historical backfill off; future entries can trigger webhooks already configured on that segment.',
+      },
+      {
+        title: 'Use your Cloud membership',
+        text: 'For Cloud, point the bridge at /api/organizations/<organization ID>/graphql and privately supply the member session with CLICKMAN_MCP_COOKIE and the exact public origin with CLICKMAN_MCP_ORIGIN. Your organization role and selected-project grants apply to every call. Renew expired sessions through the normal sign-in flow. The built-in Cloud browser assistant remains available separately.',
       },
     ],
   },

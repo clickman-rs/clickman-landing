@@ -12,6 +12,7 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
     '/docs/self-host',
     '/docs/javascript',
     '/docs/segments',
+    '/docs/mcp',
     '/docs/cloud',
   ]) {
     await page.goto(path);
@@ -33,6 +34,15 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.screenshot({ path: 'tmp/landing-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
+});
+test('documentation has visible section headings and working contents links', async ({ page }) => {
+  await page.goto('/docs/javascript');
+  const contents = page.getByRole('navigation', { name: 'On this page', exact: true });
+  await contents.getByRole('link', { name: 'Connect a visitor to a user', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { level: 2, name: 'Connect a visitor to a user', exact: true }),
+  ).toBeVisible();
+  await expect(page).toHaveURL(/#connect-a-visitor-to-a-user$/);
 });
 test('the actual shared dashboard demo works without backend or mutation access', async ({
   page,

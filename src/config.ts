@@ -1,9 +1,28 @@
 export const source = 'https://github.com/lockvoid/clickman-server';
 export const sdkSource = 'https://github.com/lockvoid/clickman-js';
 const configuredCloud = import.meta.env.PUBLIC_CLOUD_URL;
-if (configuredCloud && !/^https:\/\//.test(configuredCloud))
-  throw new Error('PUBLIC_CLOUD_URL must be an HTTPS origin.');
-export const cloud = configuredCloud ? new URL('/register', configuredCloud).href : '/docs/cloud';
+function cloudRegistration(origin?: string) {
+  if (!origin) return '/docs/cloud';
+  let url: URL;
+  try {
+    url = new URL(origin);
+  } catch {
+    throw new Error('PUBLIC_CLOUD_URL must be an HTTPS origin.');
+  }
+  if (
+    url.protocol !== 'https:' ||
+    url.username ||
+    url.password ||
+    url.pathname !== '/' ||
+    url.search ||
+    url.hash
+  )
+    throw new Error(
+      'PUBLIC_CLOUD_URL must be an HTTPS origin without credentials, a path, query or fragment.',
+    );
+  return new URL('/register', url).href;
+}
+export const cloud = cloudRegistration(configuredCloud);
 export const indexable = Boolean(import.meta.env.SITE_URL);
 export const plans = [
   {
