@@ -8,7 +8,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Open-source product analytics. See funnels, save audiences and trigger a webhook. Self-host Clickman or use Cloud.',
+  description = 'Open-source product analytics for web and native apps. Configure funnels and segments with an AI agent. Run self-hosted or use Clickman Cloud.',
   wide = false,
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
@@ -31,7 +31,7 @@ const canonical = new URL(path, Astro.site).href;
       content={description}
     />
     <meta property="og:type" content="website" /><meta property="og:url" content={canonical} />
-    <meta name="theme-color" content="#fafaf7" />
+    <meta name="theme-color" content="#4338ca" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
@@ -50,12 +50,14 @@ const canonical = new URL(path, Astro.site).href;
     </header>
     <main id="main" class:list={[wide && 'wide']}><slot /></main>
     <footer class="site-footer">
-      <div><a class="wordmark" href="/">clickman.</a><p>Know what happens next.</p></div><nav
-        aria-label="Footer"
-      >
-        <a href="/docs/self-host">Self-host</a><a href="/docs/javascript">JavaScript SDK</a><a
-          href={source}>Source code ↗</a
-        >
+      <div>
+        <a class="wordmark" href="/">clickman<span class="wordmark-dot">.</span></a><p>
+          Open-source analytics for web and native apps.
+        </p>
+      </div><nav aria-label="Footer">
+        <a href="/docs/self-host">Self-host</a><a href="/#sdks">Client SDKs</a><a
+          href="/docs/privacy">Privacy &amp; GDPR</a
+        ><a href={source}>Source code ↗</a>
       </nav><span class="mono">Rust core · open source</span>
     </footer>
   </body>

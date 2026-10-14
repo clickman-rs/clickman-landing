@@ -1,5 +1,4 @@
 export const source = 'https://github.com/lockvoid/clickman-server';
-export const sdkSource = 'https://github.com/lockvoid/clickman-js';
 const configuredCloud = import.meta.env.PUBLIC_CLOUD_URL;
 function cloudRegistration(origin?: string) {
   if (!origin) return '/docs/cloud';
@@ -40,7 +39,7 @@ export const plans = [
     name: 'Paid',
     budget: Number(import.meta.env.PUBLIC_PAID_EVENT_LIMIT ?? 1000000),
     price: 'More room',
-    detail: 'Keep the same workflow as your product grows.',
+    detail: 'Higher allowances for event collection and the Cloud assistant.',
     features: [
       'Higher monthly event allowance',
       'Higher assistant allowance',

@@ -1,7 +1,11 @@
+import { sdks } from './sdks';
+
 export interface Guide {
   slug: string;
   title: string;
   description: string;
+  source?: string;
+  references?: { label: string; href: string }[];
   sections: { title: string; text: string; code?: string }[];
 }
 export const guides: Guide[] = [
@@ -33,6 +37,7 @@ export const guides: Guide[] = [
     slug: 'javascript',
     title: 'Connect the browser SDK',
     description: 'Explicit collection with a persistent IndexedDB queue.',
+    source: 'https://github.com/lockvoid/clickman-js',
     sections: [
       {
         title: 'Build the SDK',
@@ -60,6 +65,87 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: 'swift',
+    title: 'Connect the Swift SDK',
+    description: 'Native analytics for iOS and macOS, with a persistent SQLite queue.',
+    source: 'https://github.com/lockvoid/clickman-swift',
+    sections: [
+      {
+        title: 'Add the local package',
+        text: 'Clone clickman-swift and add the package directory in Xcode, linking the ClickMan product to your app target. Swift Package Manager can use the same local checkout. The library requires Swift 6, iOS 16+ or macOS 13+.',
+        code: 'git clone https://github.com/lockvoid/clickman-swift.git\n# In your app’s Package.swift:\n# .package(path: "../clickman-swift")\n# .product(name: "ClickMan", package: "clickman-swift")',
+      },
+      {
+        title: 'Record an event',
+        text: 'Create one client at app startup and keep it alive for the application’s lifetime. Use the source write key from your project. The endpoint is the server base URL, including a mount prefix if needed. Opening the queue can throw; tracking writes locally without waiting for the network.',
+        code: sdks.find((sdk) => sdk.id === 'swift')!.code,
+      },
+      {
+        title: 'Identify and reset',
+        text: 'Identify signed-in users with opaque internal IDs. reset clears the current identity and traits for future events when someone signs out. It does not rewrite already queued events.',
+        code: 'analytics.identify("opaque_user_42")\nanalytics.setTraits(["plan": "free"])\n// At logout:\nanalytics.reset()',
+      },
+      {
+        title: 'Understand delivery',
+        text: 'The queue lives in Application Support and is excluded from backups. Sending runs in the background, with attempts when the network returns or the iOS app enters the background. By default, batches become due after 20 events or 30 seconds. The queue holds at most 10,000 events and expires events after 30 days. Failed batches observe retry delays; limits and lifecycle tracking are configurable.',
+      },
+    ],
+  },
+  {
+    slug: 'kotlin',
+    title: 'Connect the Kotlin SDK',
+    description: 'Native Android and JVM libraries, with a persistent SQLite queue.',
+    source: 'https://github.com/lockvoid/clickman-kotlin',
+    sections: [
+      {
+        title: 'Build the local libraries',
+        text: 'Clone clickman-kotlin and build with JDK 17. Android builds need Android SDK 36; the Android wrapper supports API 28+. Publish both libraries to your local Maven repository, add mavenLocal() to the app’s repositories and use clickman-android for Android. The artifacts are local builds, not a Maven Central download.',
+        code: 'git clone https://github.com/lockvoid/clickman-kotlin.git\ncd clickman-kotlin\n./gradlew -Pandroid=true :clickman:publishToMavenLocal :clickman-android:publishToMavenLocal\n# In your Android app’s dependencies:\n# implementation("com.lockvoid.clickman:clickman-android:0.1.0")',
+      },
+      {
+        title: 'Start on Android',
+        text: 'Call start once on the main thread, usually from Application.onCreate, and retain the client for the application’s lifetime. Use the source write key from your project and the server base URL. The Android wrapper supplies OS SQLite, app context, lifecycle events and connectivity handling.',
+        code: sdks.find((sdk) => sdk.id === 'kotlin')!.code,
+      },
+      {
+        title: 'Start on the JVM',
+        text: 'For JVM applications, publish :clickman:publishToMavenLocal and use com.lockvoid.clickman:clickman:0.1.0. Supply an AndroidX SQLite driver and a writable queue file. This example uses androidx.sqlite:sqlite-bundled, which you add as a dependency.',
+        code: 'import androidx.sqlite.driver.bundled.BundledSQLiteDriver\nimport com.lockvoid.clickman.ClickMan\nimport java.io.File\n\nval analytics = ClickMan(ClickMan.Configuration(\n    endpoint = "https://analytics.example.com",\n    writeKey = "your-public-source-key",\n    storage = File("data/clickman.sqlite"),\n    driver = BundledSQLiteDriver(),\n))\nanalytics.track("project_created", mapOf("template" to "blank"))',
+      },
+      {
+        title: 'Understand delivery and identity',
+        text: 'Both libraries send in the background, using gzip batches and retry delays. Defaults are 20 queued events or 30 seconds per batch, a 10,000-event capacity and 30-day expiry. Identify signed-in users with opaque IDs, call reset after sign-out and close the client when the application shuts down. flush waits for an attempt and belongs off the UI thread.',
+      },
+    ],
+  },
+  {
+    slug: 'rust',
+    title: 'Connect the Rust SDK',
+    description: 'A persistent SQLite queue that uses your application’s HTTP client and runtime.',
+    source: 'https://github.com/lockvoid/clickman-rust',
+    sections: [
+      {
+        title: 'Add the local crate',
+        text: 'Clone clickman-rust and point your application’s Cargo manifest at crates/clickman. The library requires Rust 1.94 or later. This example uses serde_json for event properties. The repository pins its development toolchain.',
+        code: 'git clone https://github.com/lockvoid/clickman-rust.git\n# In your application’s Cargo.toml:\n[dependencies]\nclickman = { path = "../clickman-rust/crates/clickman" }\nserde_json = "1"',
+      },
+      {
+        title: 'Open the queue and record an event',
+        text: 'Implement HttpClient with your existing HTTP stack and pass it when opening the client. The endpoint is the server base URL and the key is the project’s public source write key. Keep the returned client alive. track stores the event locally without waiting for a request.',
+        code: sdks.find((sdk) => sdk.id === 'rust')!.code,
+      },
+      {
+        title: 'Schedule delivery in your runtime',
+        text: 'Clickman does not start a runtime or background timer. Call send_due periodically from your host, or flush to request a send. Neither bypasses a failed batch’s retry delay. The repository includes a working reqwest adapter in crates/clickman-e2e-worker/src/main.rs.',
+        code: '// From your existing async runtime:\nanalytics.send_due().await?;\n// When you want to send the pending queue:\nanalytics.flush().await?;',
+      },
+      {
+        title: 'Configure the transport and queue',
+        text: 'Disable redirects and use a finite request timeout in the HTTP adapter. Return the HTTP status and Retry-After header, or an error when no response arrives. Defaults are 20 events or 30 seconds per batch, a 10,000-event queue and 30-day expiry. Use one queue file per endpoint and source key. identify affects later events; reset clears the current identity and traits at logout.',
+      },
+    ],
+  },
+  {
     slug: 'segments',
     title: 'Turn a segment into an action',
     description: 'Saved audiences and signed, retryable webhooks.',
@@ -83,8 +169,59 @@ export const guides: Guide[] = [
     ],
   },
   {
+    slug: 'privacy',
+    title: 'Privacy controls and GDPR considerations',
+    description:
+      'Collection controls, pseudonymous identifiers, retention, erasure and deployment responsibilities.',
+    sections: [
+      {
+        title: 'Browser consent and local storage',
+        text: 'The JavaScript SDK stores and sends analytics only when consent is enabled. It uses an IndexedDB queue, without tracking cookies or fingerprinting. The application supplies the actual consent decision; the SDK does not obtain consent itself. Cookie-free collection is not an automatic exemption from ePrivacy requirements: local storage and other device access can also fall within their scope.',
+        code: "import { createClickman } from '/vendor/clickman.js';\n\nconst analytics = createClickman({\n  endpoint: 'https://analytics.example.com',\n  writeKey: 'public-source-key',\n  consent: false,\n});\n// After the application’s consent flow:\nawait analytics.setConsent(true);\n// When consent is withdrawn:\nawait analytics.setConsent(false);",
+      },
+      {
+        title: 'Native collection',
+        text: 'Native SDK collection is controlled by the host application. Swift and Android lifecycle tracking is enabled by default. Initialize the client after any required consent and apply the application’s collection policy to explicit tracking calls. Disabling lifecycle events does not disable explicit event tracking.',
+      },
+      {
+        title: 'Identifiers and sensitive fields',
+        text: 'Use opaque internal IDs. Pseudonymous IDs can still be personal data when they can be linked to a person. The browser SDK and server filter known sensitive property/context fields and recognizable email, phone and payment-card strings. Filters are a safety net, not automatic anonymization. Avoid personal information in identifiers, event names, URL paths and custom fields.',
+      },
+      {
+        title: 'Retention and analytics erasure',
+        text: 'Configure project retention and keep the worker running. Server retention removes expired monthly data. Analytics erasure removes an actor’s retained events, linked browser visitor history and pending segment/webhook payloads, and invalidates cached reports. Copies already sent to recipients, operator logs and backups need their own handling. Erasure does not block future incoming events for that identity.',
+      },
+      {
+        title: 'Cloud and external processing',
+        text: 'Cloud stores account information and uses session cookies for authentication. Stripe processes billing information. When the Cloud agent is enabled, chat messages and selected report/tool data are sent to Fireworks. Webhook destinations receive forwarded segment data. Review the actual hosting locations, provider agreements, transfers, security and retention arrangements for the deployment.',
+      },
+      {
+        title: 'GDPR deployment responsibilities',
+        text: 'Clickman provides technical controls that can support a GDPR-conscious implementation. Compliance also depends on purposes and legal basis, notices, processing contracts, access and erasure procedures, security and operational practices. This guide describes product controls; it does not establish a deployment’s GDPR compliance or replace its privacy notice and data-processing agreements.',
+      },
+    ],
+    references: [
+      {
+        label: 'EDPB: pseudonymisation and personal data',
+        href: 'https://www.edpb.europa.eu/system/files/2025-02/edpb_summary_202501_pseudonymisation_en.pdf',
+      },
+      {
+        label: 'EDPB: device storage and ePrivacy scope',
+        href: 'https://www.edpb.europa.eu/documents/guideline/guidelines-22023-on-technical-scope-of-art-53-of-eprivacy-directive_en',
+      },
+      {
+        label: 'EDPB: controller-processor contracts',
+        href: 'https://www.edpb.europa.eu/sme/find-practical-info/faq_en?page=2',
+      },
+      {
+        label: 'EDPB: legal basis for processing',
+        href: 'https://www.edpb.europa.eu/topics/key-gdpr-concepts/legal-basis_en',
+      },
+    ],
+  },
+  {
     slug: 'mcp',
-    title: 'Connect your assistant with MCP',
+    title: 'Connect an assistant with MCP',
     description: 'Read analytics and preview changes from an MCP-compatible client.',
     sections: [
       {
@@ -93,7 +230,7 @@ export const guides: Guide[] = [
         code: 'git clone https://github.com/lockvoid/clickman-server.git\ncd clickman-server\ncargo build --release --locked -p clickman-mcp-server',
       },
       {
-        title: 'Connect your analytics host',
+        title: 'Connect the analytics host',
         text: 'Set the MCP command to the absolute path of target/release/clickman-mcp-server and configure the authorized GraphQL endpoint. For self-hosted Clickman, supply a reader access token through your MCP client’s private environment. Source write keys cannot read analytics. Keep authentication values in private client configuration.',
         code: JSON.stringify(
           {
@@ -136,7 +273,7 @@ export const guides: Guide[] = [
       },
       {
         title: 'Connect the product',
-        text: 'In Project setup, issue a public source write key and follow the JavaScript guide. Never embed a session or administration token in your site. The dashboard uses the member session and enforces organization and project permissions on the Rust API.',
+        text: 'In Project setup, issue a public source write key and choose the JavaScript, Swift, Kotlin or Rust connection guide. Use separate sources for your client platforms. Never embed a session or administration token in your app. The dashboard uses the member session and enforces organization and project permissions on the Rust API.',
       },
       {
         title: 'Use the assistant',

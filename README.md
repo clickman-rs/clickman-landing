@@ -39,3 +39,21 @@ The static `/docs/mcp` guide explains the core stdio executable, authenticated
 GraphQL endpoints and optional writes. Documentation renders section headings
 and a contents navigation; the demo's data and Cachebay setup live in
 `src/lib/demo.ts` separately from its Svelte host component.
+
+The landing uses indigo (`#4338CA`) and yellow (`#FACC15`) with neutral surfaces.
+Client platforms are shown above the onboarding funnel: Web, iOS/macOS,
+Android/JVM, and Rust apps/services. Local SVG marks and their provenance live in
+`public/platforms/`; no icon CDN is needed at runtime. SDK examples are static,
+highlighted at build time, with keyboard-accessible tabs and a copy action.
+The browser, Swift, Kotlin and Rust guides link to their respective repositories
+and explain source/local installation rather than assuming a public package.
+
+Agentic analytics is presented as report exploration and funnel/segment setup:
+the Cloud agent reviews drafts before saving, while MCP saves require explicit
+operator opt-in and client approval configuration. Source-key issuance, webhook
+credentials and infrastructure setup remain outside those agent tools.
+
+The privacy section describes verified product controls. `/docs/privacy` explains
+browser consent, native collection defaults, pseudonymous IDs, filtering,
+retention/erasure and external processing, with official EDPB references.
+It makes no blanket GDPR compliance, anonymous-data or consent-exemption claim.

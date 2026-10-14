@@ -1,7 +1,7 @@
 ---
 import Base from '../../layouts/Base.astro';
 import { guides } from '../../content/guides';
-import { source, sdkSource, cloud } from '../../config';
+import { source, cloud } from '../../config';
 export function getStaticPaths() {
   return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
 }
@@ -66,6 +66,20 @@ const sections = guide.sections.map((section) => ({
       ))
     }
     {
+      guide.references && (
+        <aside aria-label="Official guidance">
+          <h2>Official guidance</h2>
+          <ul>
+            {guide.references.map((reference) => (
+              <li>
+                <a href={reference.href}>{reference.label}</a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+    {
       guide.slug === 'cloud' ? (
         <p>
           <a href={cloud === '/docs/cloud' ? '/pricing' : cloud}>
@@ -74,8 +88,7 @@ const sections = guide.sections.map((section) => ({
         </p>
       ) : (
         <p>
-          Source and full reference:{' '}
-          <a href={guide.slug === 'javascript' ? sdkSource : source}>GitHub repository ↗</a>
+          Source and full reference: <a href={guide.source ?? source}>GitHub repository ↗</a>
         </p>
       )
     }

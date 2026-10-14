@@ -11,9 +11,13 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
     '/docs',
     '/docs/self-host',
     '/docs/javascript',
+    '/docs/swift',
+    '/docs/kotlin',
+    '/docs/rust',
     '/docs/segments',
     '/docs/mcp',
     '/docs/cloud',
+    '/docs/privacy',
   ]) {
     await page.goto(path);
     await expect(page.locator('h1')).toBeVisible();
@@ -34,6 +38,63 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
   await page.setViewportSize({ width: 1440, height: 1100 });
   await page.screenshot({ path: 'tmp/landing-desktop.png', fullPage: true });
   expect(errors).toEqual([]);
+});
+test('client platforms link to setup guides and SDK examples support keyboard and copy', async ({
+  page,
+  context,
+}) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await page.goto('/');
+  const platforms = page.getByRole('region', { name: 'Supported client platforms' });
+  for (const [name, guide] of [
+    ['Web: JavaScript SDK', 'javascript'],
+    ['iOS · macOS: Swift SDK', 'swift'],
+    ['Android · JVM: Kotlin SDK', 'kotlin'],
+    ['Apps & services: Rust SDK', 'rust'],
+  ])
+    await expect(platforms.getByRole('link', { name, exact: true })).toHaveAttribute(
+      'href',
+      `/docs/${guide}`,
+    );
+  await expect(platforms.locator('img')).toHaveCount(6);
+  expect(
+    await platforms
+      .locator('img')
+      .evaluateAll((images) =>
+        images.every(
+          (image) => image instanceof HTMLImageElement && image.complete && image.naturalWidth > 0,
+        ),
+      ),
+  ).toBe(true);
+
+  const tabs = page.getByRole('tablist', { name: 'SDK examples' });
+  const javascript = tabs.getByRole('tab', { name: 'JavaScript', exact: true });
+  await expect(javascript).toHaveAttribute('aria-selected', 'true');
+  await tabs.getByRole('tab', { name: 'Swift', exact: true }).click();
+  await expect(page.getByRole('tabpanel')).toContainText('import ClickMan');
+  await expect(
+    page.getByRole('tabpanel').getByRole('link', { name: /Connect Swift/ }),
+  ).toHaveAttribute('href', '/docs/swift');
+  await page.getByRole('button', { name: 'Copy code', exact: true }).click();
+  await expect(page.getByRole('status')).toHaveText('Copied to clipboard.');
+  expect(await page.evaluate(() => navigator.clipboard.readText())).toContain('import ClickMan');
+
+  await tabs.getByRole('tab', { name: 'Swift', exact: true }).focus();
+  await page.keyboard.press('ArrowRight');
+  await expect(tabs.getByRole('tab', { name: 'Kotlin', exact: true })).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('ClickManAndroid.start');
+  await page.keyboard.press('End');
+  await expect(tabs.getByRole('tab', { name: 'Rust', exact: true })).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('ClickMan::open');
+  await page.keyboard.press('ArrowRight');
+  await expect(javascript).toBeFocused();
+  await page.keyboard.press('ArrowLeft');
+  await expect(tabs.getByRole('tab', { name: 'Rust', exact: true })).toBeFocused();
+  await page.keyboard.press('Home');
+  await expect(javascript).toBeFocused();
+  await expect(page.getByRole('tabpanel')).toContainText('createClickman');
+  await page.setViewportSize({ width: 320, height: 740 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
 test('documentation has visible section headings and working contents links', async ({ page }) => {
   await page.goto('/docs/javascript');

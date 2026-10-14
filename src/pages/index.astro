@@ -1,155 +1,353 @@
 ---
 import Base from '../layouts/Base.astro';
-import { cloud, source } from '../config';
-const steps = [
-  ['Product viewed', 4820, 100],
-  ['Added to cart', 2387, 49.5],
-  ['Checkout started', 1749, 36.3],
-  ['Order completed', 1135, 23.5],
-];
+import Platforms from '../components/Platforms.astro';
+import FunnelPreview from '../components/FunnelPreview.astro';
+import SdkExamples from '../components/SdkExamples.astro';
+import Agentic from '../components/Agentic.astro';
+import { cloud, source, plans } from '../config';
 ---
 
-<Base title="Know where people drop off">
+<Base title="Product analytics for web and native apps">
   <section class="hero">
     <div>
-      <div class="eyebrow"><span class="status-dot"></span> OPEN-SOURCE PRODUCT ANALYTICS</div><h1>
-        Know where people<br />drop off
-      </h1><p>
-        Follow the journey from the first event to the next action. See the funnel. Save the
-        audience. Send the webhook.
-      </p><div class="actions">
-        <a class="button" href={cloud}>Start with Cloud <span aria-hidden="true">↗</span></a><a
-          class="button secondary"
-          href="/demo">Explore the demo <span aria-hidden="true">→</span></a
+      <div class="eyebrow"><span class="status-dot"></span> OPEN SOURCE · AGENTIC ANALYTICS</div>
+      <h1>Product analytics<br />for web and <span class="hero-native">native apps.</span></h1>
+      <p>
+        Find where users drop off. Configure funnels and segments with an AI agent, then trigger
+        webhooks when users enter a segment.
+      </p>
+      <div class="actions">
+        <a class="button accent" href={cloud}>Start free <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href="/demo"
+          >Explore the demo <span aria-hidden="true">→</span></a
         >
       </div>
-    </div><div class="hero-note">
-      <span class="mono">YOUR EVENTS. YOUR INFRASTRUCTURE.</span><p>
-        Run the Rust core yourself.<br />Or let Clickman Cloud handle the rest.
+    </div>
+    <aside class="hero-note">
+      <span class="mono">OPEN-SOURCE RUST CORE</span>
+      <h2>Self-hosted<br />or Cloud.</h2>
+      <p>
+        Run the analytics server independently or embed the dashboard in an existing application.
+      </p>
+      <a href={source}>Explore the source <span aria-hidden="true">↗</span></a>
+    </aside>
+  </section>
+
+  <Platforms />
+
+  <section class="funnel-section" aria-labelledby="journey-heading">
+    <div class="section-title">
+      <h2 id="journey-heading">Where do<br />users drop off?</h2>
+      <p>
+        Follow the steps from signup to the first useful action and a subscription. Identify stages
+        where users leave the funnel.
       </p>
     </div>
-  </section>
-  <div class="product" aria-label="Illustrative checkout funnel">
-    <div class="product-bar">
-      <span>Storefront <span class="muted">/ Checkout</span></span><span class="badge"
-        >EXAMPLE DATA · 30 DAYS</span
+    <FunnelPreview />
+    <p class="preview-caption">
+      Illustrative onboarding funnel. Explore activity, retention and saved audiences in the <a
+        href="/demo">interactive demo →</a
       >
-    </div><div class="product-grid">
-      <div class="product-nav">
-        <span>Overview</span><span>Retention</span><span class="selected">Funnels</span><span
-          >Segments</span
-        ><span>Settings</span>
-      </div><div class="product-body">
-        <div class="metric-row">
-          <div>
-            <span class="mono muted">FUNNEL / CHECKOUT</span><h3>From browsing to buying</h3>
-          </div><div>
-            <div class="metric-value">23.5<span class="text-xl">%</span></div><span
-              class="metric-label">of visitors completed</span
-            >
-          </div>
-        </div>{
-          steps.map(([name, count, width]) => (
-            <div class="funnel-row">
-              <>
-                <span>{name}</span>
-                <div class="funnel-track">
-                  <div class="funnel-fill" style={`width:${width}%`} />
-                </div>
-                <span class="funnel-count">{Number(count).toLocaleString('en-US')}</span>
-              </>
-            </div>
-          ))
-        }<div class="product-bottom">
-          <span>↳ Checkout started, no purchase after 24h</span><span>Save as a segment →</span>
-        </div>
-      </div>
-    </div>
-  </div>
-  <div class="stack-row">
-    <span>One analytics core. Standalone, embedded, or Cloud.</span><span
-      >Rust &nbsp; / &nbsp; PostgreSQL &nbsp; / &nbsp; ClickHouse &nbsp; / &nbsp; Svelte</span
-    >
-  </div>
+    </p>
+  </section>
+
   <section class="section">
     <div class="section-title">
-      <h2>From a number<br />to a next step</h2><p>
-        Activity tells you what changed. Funnels tell you where. Segments let you act on it.
+      <h2>Event delivery<br />for native apps.</h2>
+      <p>
+        Local queues preserve pending events through app restarts and offline periods. Delivery
+        follows the application lifecycle.
       </p>
-    </div><div class="features">
+    </div>
+    <div class="features">
       <article>
-        <span class="feature-number">01</span><h3>See the whole journey</h3><p>
-          Read activity and retention. Build ordered funnels with event filters and a time window.
+        <span class="feature-number">01</span>
+        <h3>Keep a local queue</h3>
+        <p>
+          SQLite in the native SDKs. IndexedDB in the browser. Pending events stay queued through
+          restarts and offline periods, within configured queue limits.
         </p>
-      </article><article>
-        <span class="feature-number">02</span><h3>Keep an audience ready</h3><p>
-          Save a funnel stage, an event audience, or a missing follow-up after a delay.
+      </article>
+      <article>
+        <span class="feature-number">02</span>
+        <h3>Deliver with the app</h3>
+        <p>
+          Swift and Android handle background delivery and reconnects. Native SDKs send gzip batches
+          and retry failed requests. Rust uses the host’s HTTP client and runtime.
         </p>
-      </article><article>
-        <span class="feature-number">03</span><h3>Act when someone enters</h3><p>
-          Send a signed webhook on segment entry. Connect your backend or a Zapier Catch Hook.
+      </article>
+      <article>
+        <span class="feature-number">03</span>
+        <h3>Make collection explicit</h3>
+        <p>
+          Identify signed-in users with opaque IDs and reset on logout. Browser collection follows
+          the application’s consent decision, with page tracking enabled explicitly.
         </p>
       </article>
     </div>
   </section>
-  <section class="section">
+
+  <Agentic />
+
+  <section class="section" id="sdks" aria-labelledby="sdk-heading">
     <div class="section-title">
-      <h2>Choose where<br />Clickman runs</h2><p>
-        The same analytics kernel sits underneath both paths. Pick the operational setup that fits
-        your team.
+      <h2 id="sdk-heading">SDKs for web<br />and native apps.</h2>
+      <p>
+        Record product events with JavaScript, Swift, Kotlin or Rust. Each connection guide includes
+        installation and delivery details.
       </p>
-    </div><div class="choice-grid">
-      <article class="choice">
-        <span class="mono muted">OPEN SOURCE / SELF-HOSTED</span><h3>Run it your way</h3><p>
-          Your database, your deployment. Use the standalone dashboard or embed it inside your
-          Svelte application.
-        </p><ul>
-          <li>Rust library and server</li><li>PostgreSQL or ClickHouse analytics</li><li>
-            Headless API and shared dashboard
-          </li><li>Read analytics from an MCP assistant</li>
-        </ul><div class="actions">
-          <a class="button secondary" href="/docs/self-host">Read the setup guide →</a><a
-            class="text-sm"
-            href="/docs/mcp">Connect MCP →</a
-          >
-        </div>
-      </article><article class="choice cloud">
-        <span class="mono muted">CLICKMAN CLOUD</span><h3>Bring your team</h3><p>
-          Create an organization, connect your projects and invite people with the right access.
-        </p><ul>
-          <li>Organizations and project roles</li><li>Free and paid event allowances</li><li>
-            Ask about funnels in the browser assistant
-          </li>
-        </ul><a class="button" href={cloud}>Start free ↗</a>
-      </article>
     </div>
+    <SdkExamples />
   </section>
-  <section class="section">
+
+  <section class="section" aria-labelledby="activation-heading">
     <div class="section-title">
-      <h2>A few lines.<br />Your first event.</h2><p>
-        The browser SDK keeps a durable queue and filters sensitive properties before storage. You
-        decide when to collect.
+      <h2 id="activation-heading">Trigger actions<br />from segments.</h2>
+      <p>
+        Save the people who reached a stage, or wait for a missing follow-up. Trigger a webhook when
+        someone enters the segment.
       </p>
-    </div><pre><code>{`import { createClickman } from '/vendor/clickman.js';
-
-const analytics = createClickman({
-  endpoint: 'https://analytics.example.com',
-  writeKey: 'your-public-web-source-key',
-  consent: true,
-});
-
-await analytics.track('checkout_started', { plan: 'paid' });`}</code></pre><a
-      class="mt-6 inline-block text-sm"
-      href="/docs/javascript">Connect the JavaScript SDK →</a
+    </div>
+    <ol class="activation-flow" role="list">
+      <li>
+        <span class="flow-label">01 / EVENT</span>
+        <h3>A user creates a project</h3>
+        <code>project_created</code>
+        <p>The app records a useful action. The event becomes a step in the activation funnel.</p>
+      </li>
+      <li>
+        <span class="flow-label">02 / SEGMENT</span>
+        <h3>No subscription after 24h</h3>
+        <code>subscription_started</code>
+        <p>
+          A delayed rule groups people who created a project and haven’t subscribed within the
+          chosen window.
+        </p>
+      </li>
+      <li>
+        <span class="flow-label">03 / ACTION</span>
+        <h3>Send a signed webhook</h3>
+        <span class="destination">Webhook <span aria-hidden="true">→</span> Backend / Zapier</span>
+        <p>
+          Clickman sends a signed webhook on entry. Connect a backend workflow and review or retry
+          deliveries.
+        </p>
+      </li>
+    </ol>
+    <a class="section-link" href="/docs/segments"
+      >Configure segments and webhooks <span aria-hidden="true">→</span></a
     >
   </section>
+
+  <section class="section" aria-labelledby="deployment-heading">
+    <div class="section-title">
+      <h2 id="deployment-heading">Self-hosted<br />or Clickman Cloud.</h2>
+      <p>
+        Both versions use the same analytics core. Self-host the server or use Cloud for managed
+        projects, team access and billing.
+      </p>
+    </div>
+    <div class="choice-grid">
+      <article class="choice">
+        <span class="mono muted">OPEN SOURCE / SELF-HOSTED</span>
+        <h3>Self-host the analytics engine</h3>
+        <p>
+          Run the Rust core alongside an existing application. Use the standalone dashboard or embed
+          it in a Svelte host.
+        </p>
+        <ul>
+          <li>Operator-managed infrastructure and databases</li><li>
+            PostgreSQL or ClickHouse analytics
+          </li><li>Standalone or embedded dashboard</li><li>Headless API and MCP tools</li>
+        </ul>
+        <a class="button secondary" href="/docs/self-host"
+          >Read the setup guide <span aria-hidden="true">→</span></a
+        >
+      </article>
+      <article class="choice cloud">
+        <span class="mono muted">CLICKMAN CLOUD</span>
+        <h3>Manage projects and team access</h3>
+        <p>
+          Create an organization, connect projects and invite members with access to the projects
+          they need.
+        </p>
+        <ul>
+          <li>Organizations and multiple projects</li><li>Invitations and project roles</li><li>
+            Free and paid event allowances
+          </li><li>Browser assistant for reports and drafts</li>
+        </ul>
+        <a class="button" href={cloud}>Start free <span aria-hidden="true">↗</span></a>
+      </article>
+    </div>
+    <div class="pricing-summary">
+      <div>
+        <span class="mono muted">CLOUD / START FREE</span><p>
+          <strong>{plans[0].budget.toLocaleString('en-US')}</strong> events per month on Free.
+        </p>
+      </div>
+      <p>
+        Paid includes <strong>{plans[1].budget.toLocaleString('en-US')}</strong> events per month.
+      </p>
+      <a href="/pricing">Compare plans <span aria-hidden="true">→</span></a>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="privacy-heading">
+    <div class="section-title">
+      <h2 id="privacy-heading">Privacy controls<br />for product analytics.</h2>
+      <p>
+        Control browser collection, filter sensitive properties and configure analytics retention
+        and erasure.
+      </p>
+    </div>
+    <div class="features">
+      <article>
+        <h3>Consent-controlled browser tracking</h3><p>
+          The JavaScript SDK stores and sends analytics only when collection is enabled through the
+          application’s consent decision. It uses no tracking cookies or fingerprinting.
+        </p>
+      </article>
+      <article>
+        <h3>Sensitive-field filtering</h3><p>
+          Known sensitive properties are filtered before browser storage and again during server
+          ingestion. Event names, IDs and custom fields remain under application control.
+        </p>
+      </article>
+      <article>
+        <h3>Retention and erasure</h3><p>
+          Configure project retention and erase an actor’s analytics history, including linked
+          browser visitors and pending webhook deliveries.
+        </p>
+      </article>
+    </div>
+    <a class="section-link" href="/docs/privacy"
+      >Privacy controls and GDPR considerations <span aria-hidden="true">→</span></a
+    >
+  </section>
+
   <section class="cta">
-    <span class="eyebrow justify-center">START WITH A QUESTION</span><h2>
-      What happens after the first click?
-    </h2><div class="actions">
-      <a class="button" href="/demo">Open the demo →</a><a class="button secondary" href={source}
-        >Explore the source ↗</a
+    <span class="eyebrow justify-center">GET STARTED WITH CLICKMAN</span>
+    <h2>Start collecting product events.</h2>
+    <div class="actions">
+      <a class="button accent" href={cloud}>Start free <span aria-hidden="true">↗</span></a><a
+        class="button secondary"
+        href="/docs">Connect an app <span aria-hidden="true">→</span></a
       >
     </div>
   </section>
 </Base>
+
+<style>
+  .funnel-section {
+    padding: 36px 0 0;
+  }
+  .preview-caption {
+    font-size: 12px;
+    color: var(--color-muted);
+    margin: 19px 0 0;
+    line-height: 1.7;
+  }
+  .preview-caption a {
+    color: var(--color-brand);
+  }
+  .activation-flow {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 28px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .activation-flow li {
+    padding: 26px 0 20px;
+    border-top: 3px solid var(--color-brand);
+  }
+  .activation-flow li:last-child {
+    border-color: var(--color-accent);
+  }
+  .flow-label {
+    font:
+      11px ui-monospace,
+      monospace;
+    letter-spacing: 0.04em;
+    color: var(--color-muted);
+  }
+  .activation-flow h3 {
+    font-size: 22px;
+    line-height: 1.25;
+    min-height: 56px;
+    margin: 16px 0 18px;
+    max-width: 250px;
+  }
+  .activation-flow code,
+  .destination {
+    display: inline-block;
+    font-size: 11px;
+    background: var(--color-brand-soft);
+    padding: 8px 11px;
+    border-radius: 5px;
+    color: var(--color-brand);
+  }
+  .destination {
+    background: var(--color-accent-soft);
+    color: var(--color-ink);
+  }
+  .activation-flow p {
+    font-size: 14px;
+    color: var(--color-muted);
+  }
+  .section-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: var(--color-brand);
+    font-size: 13px;
+  }
+  .pricing-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 30px;
+    margin-top: 32px;
+  }
+  .pricing-summary p {
+    font-size: 13px;
+    color: var(--color-muted);
+    margin: 8px 0;
+  }
+  .pricing-summary strong {
+    color: var(--color-ink);
+    font-weight: 600;
+  }
+  .pricing-summary a {
+    color: var(--color-brand);
+    font-size: 13px;
+    white-space: nowrap;
+  }
+  @media (max-width: 850px) {
+    .pricing-summary {
+      flex-wrap: wrap;
+      gap: 15px 30px;
+    }
+  }
+  @media (max-width: 560px) {
+    .funnel-section {
+      padding-top: 24px;
+    }
+    .activation-flow {
+      grid-template-columns: 1fr;
+      gap: 25px;
+    }
+    .activation-flow li {
+      padding-bottom: 0;
+    }
+    .activation-flow h3 {
+      min-height: 0;
+      max-width: none;
+    }
+    .pricing-summary {
+      flex-direction: column;
+      align-items: start;
+      gap: 8px;
+    }
+  }
+</style>
