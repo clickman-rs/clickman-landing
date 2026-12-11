@@ -1,353 +1,338 @@
 ---
+import { Image, getImage } from 'astro:assets';
 import Base from '../layouts/Base.astro';
+import Agentic from '../components/Agentic.astro';
 import CampaignFlow from '../components/CampaignFlow.astro';
 import Platforms from '../components/Platforms.astro';
-import FunnelPreview from '../components/FunnelPreview.astro';
-import Agentic from '../components/Agentic.astro';
 import SdkExamples from '../components/SdkExamples.astro';
+import overview from '../assets/product/overview.png';
+import overviewMobile from '../assets/product/overview-mobile.png';
 import { cloud, plans } from '../config';
+
+const mobilePreview = await getImage({ src: overviewMobile, format: 'webp' });
+const reports = [
+  {
+    key: 'retention',
+    name: 'Retention',
+    question: 'Who comes back?',
+    detail: 'Compare the people who returned 1, 7 and 30 days after their first active day.',
+  },
+  {
+    key: 'funnels',
+    name: 'Funnels',
+    question: 'Where does signup stall?',
+    detail:
+      'Follow signup through to subscription. Compare conversion by platform and see the median time between steps.',
+  },
+  {
+    key: 'segments',
+    name: 'Segments',
+    question: 'Who still needs a first project?',
+    detail:
+      'Save an audience by event, funnel stage or a missing follow-up. See how many people match.',
+  },
+  {
+    key: 'events',
+    name: 'Events',
+    question: 'What are the SDKs recording?',
+    detail:
+      'Compare the event catalog with observed traffic. Inspect properties, filter by source and spot undeclared events.',
+  },
+];
 ---
 
-<Base
-  title="Drip campaigns and product analytics"
-  description="Turn product events and saved audiences into drip campaigns. Schedule email, in-app messages and signed webhooks with the open-source ClickMan engine."
->
-  <section class="campaign-hero" aria-labelledby="home-title">
-    <div class="intro">
-      <p class="category">Open-source marketing automation</p>
-      <h1 id="home-title">Turn product events into <em>drip campaigns.</em></h1>
-      <p class="deck">
-        Welcome someone in the app at signup. Send a guide three days later if they still haven’t
-        created their first project.
+<Base title="Product analytics for web and native apps">
+  <section class="analytics-hero" aria-labelledby="home-title">
+    <div class="hero-copy">
+      <h1 id="home-title">Product analytics for <span>web and native apps.</span></h1>
+      <div class="intro">
+        <p>
+          See which features people use, where they drop off and who comes back. Self-host the
+          open-source analytics engine or use ClickMan Cloud.
+        </p>
+        <div class="actions">
+          <a class="button accent" href="/demo"
+            >Explore the analytics demo <span aria-hidden="true">→</span></a
+          >
+          <a class="inline-link" href="#sdks">Connect an app</a>
+        </div>
+      </div>
+    </div>
+    <figure class="workspace-preview">
+      <a href="/demo" aria-label="Open the interactive analytics dashboard">
+        <picture>
+          <source
+            media="(max-width: 600px)"
+            srcset={mobilePreview.src}
+            width={overviewMobile.width}
+            height={overviewMobile.height}
+          />
+          <Image
+            src={overview}
+            alt="ClickMan Overview showing active users and a 90-day activity chart in an example workspace."
+            widths={[800, 1200, overview.width]}
+            sizes="(max-width: 1280px) 94vw, 1150px"
+            format="webp"
+            loading="eager"
+            fetchpriority="high"
+          />
+        </picture>
+      </a>
+      <figcaption>Project overview · Administrator view with example data</figcaption>
+    </figure>
+  </section>
+
+  <section class="section reports" id="analytics" aria-labelledby="reports-heading">
+    <div class="section-title">
+      <h2 id="reports-heading">Explore the reports</h2><p>
+        Open a report in the same example workspace. Each one answers a different question about the
+        people using the app.
+      </p>
+    </div>
+    <div class="report-grid">
+      {
+        reports.map((report) => (
+          <a class="report" href={`/demo?report=${report.key}#analytics`}>
+            <div class="report-name">
+              {report.name}
+              <span aria-hidden="true">↗</span>
+            </div>
+            <>
+              <h3>{report.question}</h3>
+              <p>{report.detail}</p>
+            </>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+
+  <Agentic />
+
+  <section class="section campaign-section" id="campaigns" aria-labelledby="campaign-heading">
+    <div class="campaign-copy">
+      <h2 id="campaign-heading">Drip campaigns</h2>
+      <p>
+        Use the same events and segments to follow up. Welcome someone in the app at signup. Three
+        days later, send a getting-started email if they still haven’t created a project.
+      </p>
+      <p>
+        Campaign steps can wait for an event or a delay, combine messages with a signed webhook and
+        check eligibility before delivery.
       </p>
       <div class="actions">
-        <a class="button accent" href="/demo"
-          >Explore a campaign <span aria-hidden="true">→</span></a
+        <a class="button secondary" href="/demo#campaign"
+          >Try the campaign example <span aria-hidden="true">→</span></a
         >
-        <a class="button secondary" href="/docs/self-host">Self-host ClickMan</a>
+        <a class="inline-link" href="/docs/campaigns">Campaign guide</a>
       </div>
     </div>
     <CampaignFlow />
   </section>
 
-  <section class="section controls" aria-labelledby="controls-heading">
-    <div class="section-title">
-      <h2 id="controls-heading">How a campaign runs</h2>
-      <a class="text-link" href="/docs/campaigns"
-        >Campaign guide <span aria-hidden="true">→</span></a
-      >
-    </div>
-    <div class="controls-grid">
-      <article>
-        <h3>Choose who enters</h3><p>
-          Start on a product event or when someone joins a segment. Limit enrollment to a fixed
-          number of people for a launch offer.
-        </p>
-      </article>
-      <article>
-        <h3>Set the timing</h3><p>
-          Run a step immediately, after a delay or on the next event. Check eligibility again before
-          a scheduled email goes out.
-        </p>
-      </article>
-      <article>
-        <h3>Combine actions</h3><p>
-          Send an email, show a message in the app or call a signed webhook. A step can wait for a
-          previous action to succeed.
-        </p>
-      </article>
-    </div>
-    <div class="launch-example">
-      <div>
-        <h3>A launch offer for the first 500 people</h3>
-        <p>
-          ClickMan reserves each place once. Your app applies the credit using the action’s unique
-          ID, including on retries.
-        </p>
-      </div>
-      <ol aria-label="Example actions at first sign-in">
-        <li><span>At first sign-in</span><strong>Grant $1 in credits</strong></li>
-        <li><span>After the grant succeeds</span><strong>Show an in-app confirmation</strong></li>
-      </ol>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="analytics-heading">
-    <div class="section-title">
-      <h2 id="analytics-heading">Find the drop-off worth following up.</h2>
-      <p>
-        A funnel shows where people stop. A segment keeps track of who reached that point, so you
-        can reach them with a campaign.
-      </p>
-    </div>
-    <FunnelPreview />
-    <div class="under-chart">
-      <a class="text-link" href="/demo#analytics"
-        >Explore the analytics demo <span aria-hidden="true">→</span></a
-      >
-      <Agentic />
-    </div>
-  </section>
-
   <section class="section" id="sdks" aria-labelledby="sdk-heading">
     <div class="section-title">
-      <h2 id="sdk-heading">Connect the apps your users already use.</h2>
+      <h2 id="sdk-heading">Collect events from your apps</h2>
       <p>
-        Track events on the web, on mobile or in a desktop app. The SDKs keep a local queue for
-        offline delivery.
+        Record events with JavaScript, Swift, Kotlin or Rust. A local queue keeps pending events
+        across restarts and offline sessions.
       </p>
     </div>
     <Platforms />
     <SdkExamples />
-    <p class="sdk-privacy">
-      Browser collection follows the user’s consent. Projects control retention and identity
-      erasure.
-      <a class="text-link" href="/docs/privacy">Privacy controls →</a>
-    </p>
+    <div class="privacy" id="privacy-heading">
+      <h3>Control what you collect</h3>
+      <p>
+        Your app decides when browser collection starts. ClickMan filters sensitive fields, supports
+        project retention policies and can erase a person’s analytics history.
+      </p>
+      <a class="inline-link" href="/docs/privacy">Privacy controls →</a>
+    </div>
   </section>
 
   <section class="section deployment" aria-labelledby="deployment-heading">
     <div class="section-title">
       <h2 id="deployment-heading">Where to run ClickMan</h2>
       <p>
-        Run the Rust engine on your infrastructure, embed it in a product, or use Cloud for managed
-        projects and team access.
+        The same open-source Rust analytics engine powers the standalone dashboard and embedded
+        installations.
       </p>
     </div>
     <div class="choice-grid">
       <article class="choice">
         <h3>Self-hosted</h3>
         <p>
-          Run the API and worker alongside your PostgreSQL database. Use the standalone dashboard or
-          embed it in your admin.
+          Use PostgreSQL for project data. Store analytics in PostgreSQL or ClickHouse, and run the
+          dashboard on its own or inside your admin.
         </p>
-        <a class="text-link" href="/docs/self-host"
-          >Set up the open-source core <span aria-hidden="true">→</span></a
-        >
+        <a class="inline-link" href="/docs/self-host">Self-hosting guide →</a>
       </article>
       <article class="choice cloud">
         <h3>ClickMan Cloud</h3>
         <p>
-          Manage projects, roles and event allowances for your organization. The free plan includes {
+          Manage projects and team access in one organization. The free plan includes {
             plans[0].budget.toLocaleString('en-US')
           } events per month.
         </p>
-        <a class="text-link" href={cloud}
-          >{cloud === '/docs/cloud' ? 'Read the Cloud setup guide' : 'Start free'}
-          <span aria-hidden="true">→</span></a
-        >
+        <div class="actions">
+          <a class="inline-link" href={cloud}
+            >{cloud === '/docs/cloud' ? 'Cloud setup guide' : 'Start free'} →</a
+          ><a class="inline-link" href="/pricing">Compare plans</a>
+        </div>
       </article>
     </div>
   </section>
 </Base>
 
 <style>
-  .campaign-hero {
+  .analytics-hero {
+    padding: clamp(36px, 5vw, 70px) 0 0;
+  }
+  .hero-copy {
     display: grid;
-    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
-    align-items: center;
-    gap: clamp(30px, 4.5vw, 72px);
-    padding: clamp(44px, 5vw, 74px) 0;
-  }
-  .category {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    margin: 0;
-    font: 600 12px/1.3 var(--font-sans);
-    color: var(--color-brand);
-  }
-  .category::before {
-    content: '';
-    display: block;
-    width: 22px;
-    height: 2px;
-    background: currentColor;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+    align-items: end;
+    gap: clamp(25px, 5vw, 80px);
+    margin-bottom: clamp(25px, 3vw, 42px);
   }
   h1 {
-    margin: 18px 0 22px;
-    font-size: clamp(48px, 5.1vw, 74px);
-    line-height: 1.025;
-    letter-spacing: -0.053em;
+    margin: 0;
+    max-width: 680px;
+    font-size: clamp(45px, 5.35vw, 76px);
+    line-height: 1.02;
     text-wrap: balance;
   }
-  h1 em {
-    display: inline-block;
+  h1 span {
     color: var(--color-brand);
-    font-style: normal;
   }
-  .deck {
-    max-width: 510px;
-    font-size: clamp(16px, 1.35vw, 19px);
-    line-height: 1.55;
+  .intro p,
+  .campaign-copy > p {
     color: var(--color-muted);
-    margin: 0 0 27px;
+    font-size: clamp(16px, 1.3vw, 18px);
+    margin: 0 0 22px;
   }
-  .controls {
+  .actions {
+    gap: 14px 22px;
+  }
+  .inline-link {
+    color: var(--color-brand);
+    font-size: 14px;
+    font-weight: 600;
+    text-underline-offset: 4px;
+  }
+  .inline-link:hover {
+    text-decoration: underline;
+  }
+  .workspace-preview {
+    margin: 0;
+  }
+  .workspace-preview > a {
+    display: block;
+    background: var(--color-brand-soft);
+    border: 1px solid #dfdcef;
+    border-radius: 14px;
+    padding: clamp(10px, 1.65vw, 24px);
+  }
+  .workspace-preview picture {
+    display: block;
+    background: #fff;
+    padding: clamp(8px, 1.2vw, 18px);
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+  }
+  .workspace-preview img {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  figcaption {
+    margin-top: 8px;
+    font-size: 12px;
+    color: var(--color-muted);
+  }
+  .report-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px clamp(25px, 6vw, 96px);
+  }
+  .report {
+    display: block;
     border-top: 1px solid var(--color-line);
+    padding: 17px 0 4px;
   }
-  .controls .section-title {
+  .report-name {
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    display: flex;
-    gap: 20px;
-  }
-  .text-link {
     color: var(--color-brand);
     font-weight: 600;
     font-size: 14px;
   }
-  .text-link:hover,
-  .under-chart a:hover {
+  .report:hover h3 {
     text-decoration: underline;
+    text-decoration-thickness: 1px;
     text-underline-offset: 4px;
   }
-  .controls-grid {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(24px, 3.2vw, 55px);
+  .report h3,
+  .privacy h3 {
+    font-size: clamp(20px, 2vw, 26px);
+    margin: 12px 0 7px;
   }
-  .controls-grid article {
-    border-top: 2px solid #a89fe6;
-    padding-top: 18px;
-  }
-  .controls-grid h3 {
-    margin: 0 0 8px;
-  }
-  .controls-grid p {
-    margin: 0;
+  .report p,
+  .privacy p {
     color: var(--color-muted);
+    max-width: 470px;
     font-size: 15px;
+    margin: 0;
   }
-  .launch-example {
+  .campaign-section {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: clamp(28px, 6vw, 95px);
+  }
+  .campaign-copy h2 {
+    margin: 0 0 20px;
+  }
+  .privacy {
     margin-top: 30px;
-    padding: clamp(19px, 2.4vw, 32px);
-    border: 1px solid #e0dbe8;
-    border-radius: 12px;
-    background: #f3f1f9;
-    display: grid;
-    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-    align-items: center;
-    gap: clamp(22px, 3.5vw, 48px);
   }
-  .launch-example h3 {
-    margin: 0 0 6px;
-  }
-  .launch-example p {
-    font-size: 14px;
-    margin: 0;
-    max-width: 460px;
-    color: var(--color-muted);
-  }
-  .launch-example ol {
-    display: flex;
-    gap: 24px;
-    padding: 0;
-    margin: 0;
-    list-style: none;
-  }
-  .launch-example li {
-    flex: 1 1 0;
-    position: relative;
-    padding: 11px 13px;
-    background: #fff;
-    border: 1px solid #d8d2e7;
-    border-radius: 7px;
-    display: grid;
-    align-content: center;
-    gap: 4px;
-  }
-  .launch-example li + li::before {
-    content: '→';
-    position: absolute;
-    right: calc(100% + 5px);
-    top: 50%;
-    transform: translateY(-50%);
-    color: var(--color-brand);
-  }
-  .launch-example li span {
-    font-size: 12px;
-    line-height: 1.3;
-    color: var(--color-muted);
-  }
-  .launch-example li strong {
-    font-size: 15px;
-    line-height: 1.3;
-  }
-  .under-chart {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px 28px;
-    flex-wrap: wrap;
-    font-size: 13px;
-    align-items: center;
-    margin-top: 19px;
-  }
-  .sdk-privacy {
-    margin: 18px 0 0;
-    font-size: 14px;
-    color: var(--color-muted);
-  }
-  .sdk-privacy a {
-    white-space: nowrap;
+  .privacy p {
+    max-width: 630px;
+    margin-bottom: 9px;
   }
   .deployment {
-    border-bottom: 0;
+    border: 0;
   }
-  .choice h3 {
-    margin-top: 0;
-  }
-  @media (max-width: 740px) {
-    .campaign-hero {
-      grid-template-columns: 1fr;
-      gap: 30px;
-    }
-    h1 {
-      max-width: 630px;
-    }
-    .deck {
-      max-width: 570px;
-    }
-    .launch-example {
+  @media (max-width: 850px) {
+    .hero-copy,
+    .campaign-section {
       grid-template-columns: 1fr;
     }
+    .hero-copy h1 {
+      max-width: 620px;
+    }
+    .intro p,
+    .campaign-copy p {
+      max-width: 580px;
+    }
   }
-  @media (max-width: 420px) {
-    .launch-example ol {
-      flex-direction: column;
+  @media (max-width: 600px) {
+    .report-grid {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    .workspace-preview > a {
+      padding: 6px;
+    }
+    .workspace-preview picture {
+      padding: 6px;
+    }
+    .hero-copy {
       gap: 18px;
     }
-    .launch-example li + li::before {
-      content: '↓';
-      top: auto;
-      right: auto;
-      left: 16px;
-      bottom: calc(100% - 2px);
-      transform: none;
-    }
-  }
-  @media (max-width: 640px) {
-    .campaign-hero {
-      padding: 38px 0;
-    }
-    h1 {
-      font-size: clamp(42px, 9vw, 56px);
-    }
-    .controls-grid {
-      grid-template-columns: 1fr;
-      gap: 20px;
-    }
-    .controls .section-title {
-      align-items: flex-start;
-      flex-direction: column;
-      gap: 10px;
-    }
-    .actions {
-      gap: 10px;
-    }
-    .actions .button {
-      padding: 13px 14px;
-      gap: 9px;
+    .intro p {
+      margin-bottom: 17px;
     }
   }
 </style>

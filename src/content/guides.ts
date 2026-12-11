@@ -6,34 +6,38 @@ export interface Guide {
   description: string;
   source?: string;
   references?: { label: string; href: string }[];
-  sections: { title: string; text: string; code?: string }[];
+  sections: { title: string; text: string; code?: string; screenshot?: 'campaign' | 'templates' }[];
 }
 export const guides: Guide[] = [
   {
-    slug: 'campaigns',
-    title: 'Build an onboarding campaign',
+    slug: 'analytics',
+    title: 'Read your product analytics',
     description:
-      'Choose who enters, schedule follow-ups and test the messages your users will receive.',
+      'Explore active users, cohort retention, conversion, saved audiences and the event catalog.',
     sections: [
       {
-        title: 'Choose an entry trigger',
-        text: 'In Campaigns, create a draft. For a signup series, choose the registration event your app records. To target an audience such as people who reached a funnel stage, choose entry into a saved segment. Set a lifetime participant limit for a capped offer. Closing enrollment keeps existing participants eligible for later steps.',
+        title: 'Start with Overview',
+        text: 'Open your project in Overview. See daily, weekly and monthly active users, the 90-day daily activity chart and the most frequent events over the last 30 days. Compare event counts with user counts to see when people repeat an action.',
       },
       {
-        title: 'Add steps and actions',
-        text: 'Choose the entry trigger, another event or a segment for a step. Add a delay to schedule the step relative to its trigger. In this example the welcome appears at signup and follow-up emails are due 3, 7 and 10 days later. Your host can supply conditions such as whether a first project exists. ClickMan checks eligibility again when the action comes due.',
+        title: 'Compare returning cohorts',
+        text: 'Retention groups people by their first active day in UTC. Read across a row to see who came back exactly 1, 7 or 30 days later. A dash means the cohort has yet to reach that day.',
       },
       {
-        title: 'Combine actions in a step',
-        text: 'A step can send a message and invoke other actions. For a launch offer, register a credit action in your application and make the in-app confirmation depend on its success. The host posts the credit using the stable operation ID to handle retries. A standalone installation can call a signed webhook.',
+        title: 'Find a drop-off in Funnels',
+        text: 'Choose an ordered sequence such as signup, first project and subscription. The report shows how many entrants reached each step and how long it took them to move between steps. A breakdown such as platform lets you compare paths in the same funnel.',
       },
       {
-        title: 'Create the message templates',
-        text: 'In Templates, choose email or in-app and preview the Liquid variables. Email templates set their From and Reply-To addresses, subject, plain text and optional HTML. Map the project’s marketing stream to Postmark Broadcast in email settings. An in-app template can provide HTML and plain text for a modal or a notification. The Rust SDK receives messages for the signed-in account.',
+        title: 'Follow an audience in Segments',
+        text: 'Save a rule for an event, a funnel stage or a follow-up that has yet to happen. For example, find people who signed up at least three days ago and still have no project. Segments shows the member count, status and last evaluation.',
       },
       {
-        title: 'Test a draft and check delivery',
-        text: 'Choose Send test in the template editor with your example variables. Enter a test mailbox for email or the address of a known account for in-app. Test sends run independently of enrollment and product actions. For the campaign itself, use a separate test audience, activate the draft, trigger its entry event and inspect participants, action runs and deliveries in Activity. Marketing email observes consent and stream unsubscribes.',
+        title: 'Inspect the event catalog',
+        text: 'Events lists the standard SDK events and each project source’s declared events. Choose a source to inspect property types and allowed values, or copy the catalog as Markdown. With a computed events report, the screen also shows observed counts and events missing from the catalogs.',
+      },
+      {
+        title: 'Check when the numbers were updated',
+        text: 'The project toolbar shows when the worker last computed the reports. An administrator can use Refresh reports to queue a refresh and watch its progress. The Segments screen shows evaluation times and any pending work.',
       },
     ],
   },
@@ -76,6 +80,11 @@ export const guides: Guide[] = [
         title: 'Track an event',
         text: 'Initialize after browser mounting. Use the project source write key and the actual consent state from your application.',
         code: "import { createClickman } from '/vendor/clickman.js';\nconst analytics = createClickman({\n  endpoint: 'https://analytics.example.com',\n  writeKey: 'your-public-source-key',\n  consent: true,\n});\nawait analytics.track('checkout_started', { plan: 'paid' });",
+      },
+      {
+        title: 'Declare an event catalog',
+        text: 'Describe an event once in the SDK and export its catalog for your project administrator to register with saveCatalog. The Events screen uses that catalog to describe the event and its properties alongside the observed counts.',
+        code: "import { defineEvents, event, catalog } from '/vendor/clickman.js';\n\nconst events = defineEvents({\n  projectCreated: event('A user saved a project.'),\n});\nawait analytics.track(events.projectCreated());\nconst sourceCatalog = catalog(events);",
       },
       {
         title: 'Connect a visitor to a user',
@@ -201,6 +210,36 @@ export const guides: Guide[] = [
       {
         title: 'Review deliveries',
         text: 'Failures remain in a persistent outbox with retry backoff. Review the delivery log and replay after correcting a receiver. Historical members are silent unless backfill is explicitly enabled. Changing a rule starts a new evaluation revision.',
+      },
+    ],
+  },
+  {
+    slug: 'campaigns',
+    title: 'Build an onboarding campaign',
+    description:
+      'Choose who enters, schedule follow-ups and test the messages your users will receive.',
+    sections: [
+      {
+        title: 'Choose an entry trigger',
+        text: 'In Campaigns, create a draft. For a signup series, choose the registration event your app records. To target an audience such as people who reached a funnel stage, choose entry into a saved segment. Set a lifetime participant limit for a capped offer. Closing enrollment keeps existing participants eligible for later steps.',
+      },
+      {
+        title: 'Add steps and actions',
+        screenshot: 'campaign',
+        text: 'Choose the entry trigger, another event or a segment for a step. Add a delay to schedule the step relative to its trigger. In this example the welcome appears at signup and follow-up emails are due 3, 7 and 10 days later. Your host can supply conditions such as whether a first project exists. ClickMan checks eligibility again when the action comes due.',
+      },
+      {
+        title: 'Combine actions in a step',
+        text: 'For a launch offer, set a campaign limit of 500 participants. Add a registered action that grants $1 in credits, then an in-app message that confirms the grant after it succeeds. ClickMan reserves each place and the host applies the credit once using the stable operation ID. A standalone installation can call a signed webhook.',
+      },
+      {
+        title: 'Create the message templates',
+        screenshot: 'templates',
+        text: 'In Templates, choose email or in-app and preview the Liquid variables. Email templates set their From and Reply-To addresses, subject, plain text and optional HTML. Map the project’s marketing stream to Postmark Broadcast in email settings. An in-app template can provide HTML and plain text for a modal or a notification. The Rust SDK receives messages for the signed-in account.',
+      },
+      {
+        title: 'Test a draft and check delivery',
+        text: 'Choose Send test in the template editor with your example variables. Enter a test mailbox for email or the address of a known account for in-app. Test sends run independently of enrollment and product actions. For the campaign itself, use a separate test audience, activate the draft, trigger its entry event and inspect participants, action runs and deliveries in Activity. Marketing email observes consent and stream unsubscribes.',
       },
     ],
   },

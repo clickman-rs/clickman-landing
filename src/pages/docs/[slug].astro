@@ -1,11 +1,24 @@
 ---
 import Base from '../../layouts/Base.astro';
+import { Image } from 'astro:assets';
+import campaignEditor from '../../assets/product/campaign.png';
+import templateLibrary from '../../assets/product/templates.png';
 import { guides } from '../../content/guides';
 import { source, cloud } from '../../config';
 export function getStaticPaths() {
   return guides.map((guide) => ({ params: { slug: guide.slug }, props: { guide } }));
 }
 const { guide } = Astro.props;
+const screenshots = {
+  campaign: {
+    image: campaignEditor,
+    caption: 'Campaign editor with enrollment and four scheduled steps.',
+  },
+  templates: {
+    image: templateLibrary,
+    caption: 'Template library with reusable email and in-app messages.',
+  },
+};
 const sections = guide.sections.map((section) => ({
   ...section,
   id: section.title
@@ -57,6 +70,24 @@ const sections = guide.sections.map((section) => ({
         <section aria-labelledby={section.id}>
           <h2 id={section.id}>{section.title}</h2>
           <p>{section.text}</p>
+          {section.screenshot && (
+            <figure class="product-screen">
+              <a
+                href={screenshots[section.screenshot].image.src}
+                aria-label={`Enlarge: ${screenshots[section.screenshot].caption}`}
+              >
+                <Image
+                  src={screenshots[section.screenshot].image}
+                  alt={screenshots[section.screenshot].caption}
+                  widths={[640, 1000, 1600]}
+                  sizes="(max-width: 850px) 92vw, 800px"
+                  format="webp"
+                  loading="lazy"
+                />
+              </a>
+              <figcaption>{screenshots[section.screenshot].caption}</figcaption>
+            </figure>
+          )}
           {'code' in section && section.code && (
             <pre>
               <code>{section.code}</code>
@@ -64,6 +95,13 @@ const sections = guide.sections.map((section) => ({
           )}
         </section>
       ))
+    }
+    {
+      guide.slug === 'analytics' && (
+        <p>
+          <a href="/demo">Open the analytics dashboard with example data →</a>
+        </p>
+      )
     }
     {
       guide.slug === 'campaigns' && (
@@ -108,3 +146,20 @@ const sections = guide.sections.map((section) => ({
     }
   </article></Base
 >
+
+<style>
+  .product-screen {
+    margin: 22px 0 28px;
+  }
+  .product-screen img {
+    width: 100%;
+    height: auto;
+    border: 1px solid var(--color-line);
+    border-radius: 7px;
+  }
+  figcaption {
+    margin-top: 7px;
+    color: var(--color-muted);
+    font-size: 13px;
+  }
+</style>

@@ -8,7 +8,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Open-source product analytics and drip campaigns. Use events and segments to schedule email, in-app messages and product actions.',
+  description = 'Open-source product analytics for web and native apps. Measure activity, retention and conversion. Explore event catalogs and follow up with audience segments.',
   wide = false,
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
@@ -55,14 +55,14 @@ const canonical = new URL(path, Astro.site).href;
     <footer class="site-footer">
       <div>
         <a class="wordmark" href="/">clickman<span class="wordmark-dot">.</span></a><p>
-          Product analytics and drip campaigns for web and native apps.
+          Open-source product analytics for web and native apps.
         </p>
       </div><nav aria-label="Footer">
-        <a href="/docs/campaigns">Campaigns</a><a href="/pricing">Pricing</a><a
-          href="/docs/self-host">Self-host</a
-        ><a href="/#sdks">Client SDKs</a><a href="/docs/privacy">Privacy &amp; GDPR</a><a
-          href={source}>Source code ↗</a
-        >
+        <a href="/demo">Analytics demo</a><a href="/#campaigns">Drip campaigns</a><a href="/pricing"
+          >Pricing</a
+        ><a href="/docs/self-host">Self-host</a><a href="/#sdks">Client SDKs</a><a
+          href="/docs/privacy">Privacy &amp; GDPR</a
+        ><a href={source}>Source code ↗</a>
       </nav><span class="mono">Rust core · open source</span>
     </footer>
   </body>

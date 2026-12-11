@@ -1,12 +1,14 @@
 # Portable demo and collection packages
 
-The dashboard demo uses `clickman-dashboard-0.2.2.tgz` from Clickman core commit
-`5f0adac`, with SHA-256
-`75e70b8b1db07e4473f2924158b6ca0c0ad3a21dfa445365e398b970bb2c2d1f`.
+The dashboard demo uses `clickman-dashboard-0.5.0.tgz` built from public
+clickman-server commit `c9b0040e4c8a51d91e5d1b44f7243585837de3a5`, with SHA-256
+`f8c6429d6410d53358bde8aa7ac2c1b5754dfe25fdd4f1176f1476d396f4a59e`.
+The fixture's standard event definitions in `src/content/standard-events.json`
+come from `protocol/standard-events.json` in that revision.
 
 The downloadable browser SDK is `clickman-js-0.1.1.tgz` from SDK commit
-`dde2ad6`, with SHA-256
-`a9d2017c845f8f44a75ba5292910bb7c20d1fc574a37706da72601f1c88a293b`.
+`38e0424425e97abd69e600f8caec42a1b5541ae7`, with SHA-256
+`09c11053d8b5c350b975cb6c2951d09cd84e527c7ef728232f76759e84fc7ffa`.
 
 Registry publication is deferred. Build preparation extracts the SDK's browser
 bundles to ignored static assets. The demo contains fictional readonly data and

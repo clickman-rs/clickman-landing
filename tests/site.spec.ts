@@ -9,6 +9,7 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
     '/',
     '/pricing',
     '/docs',
+    '/docs/analytics',
     '/docs/self-host',
     '/docs/javascript',
     '/docs/swift',
@@ -115,24 +116,77 @@ test('the actual shared dashboard demo works without backend or mutation access'
   page.on('request', (request) => {
     if (request.method() === 'POST') writes.push(request.url());
   });
-  await page.goto('/demo');
+  await page.goto('/');
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+    'Product analytics for web and native apps.',
+  );
+  await expect(page).toHaveTitle('Product analytics for web and native apps — ClickMan');
   await expect(
-    page.getByRole('heading', { name: 'Example storefront', exact: true }),
-  ).toBeVisible();
-  await expect(page.getByRole('cell', { name: 'product_viewed', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'retention', exact: true }).click();
+    page.getByRole('heading', { name: 'Drip campaigns', exact: true }),
+  ).not.toBeInViewport();
+  await page.getByRole('link', { name: 'Explore the analytics demo' }).click();
+  await expect(page.getByRole('heading', { name: 'Product analytics dashboard' })).toBeInViewport();
+  await expect(
+    page.getByRole('combobox', { name: 'Project', exact: true }).locator('option:checked'),
+  ).toHaveText('Example workspace');
+  await expect(page.getByRole('cell', { name: 'app_opened', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Retention', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Cohort retention' })).toBeVisible();
-  await page.getByRole('button', { name: 'funnels', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Checkout', exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'segments', exact: true }).click();
-  await expect(page.getByRole('cell', { name: /^Checkout without purchase/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'settings', exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Funnels', exact: true }).click();
+  await expect(
+    page.getByRole('heading', { name: 'Signup to subscription', exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'By platform', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Segments', exact: true }).click();
+  await expect(page.getByRole('cell', { name: /^No first project after 3 days/ })).toBeVisible();
+  await page.getByRole('button', { name: 'Events', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Undeclared events' })).toBeVisible();
+  await expect(page.getByRole('cell', { name: 'tutorial_dismissed', exact: true })).toBeVisible();
+  await page.getByRole('combobox', { name: 'Source' }).selectOption('source:Workspace app');
+  const event = page.getByRole('region', { name: 'project_created', exact: true });
+  await expect(event).toContainText('6,320 in the last 30 days');
+  await expect(event.getByRole('cell', { name: 'platform', exact: true })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'Events', exact: true })).toHaveAttribute(
+    'aria-current',
+    'page',
+  );
+  await page.goBack();
+  await expect(page.getByRole('cell', { name: /^No first project after 3 days/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toHaveCount(0);
   await expect(page.getByRole('button', { name: '+ New funnel' })).toHaveCount(0);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'tmp/demo-mobile.png', fullPage: true });
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
+});
+
+test('homepage report links open the matching workspace section and the guide shows the operator UI', async ({
+  page,
+}) => {
+  for (const name of ['Retention', 'Funnels', 'Segments', 'Events']) {
+    await page.goto('/');
+    const reports = page.getByRole('region', { name: 'Explore the reports' });
+    await reports.getByRole('link', { name: new RegExp('^' + name) }).click();
+    await expect(page.getByRole('button', { name, exact: true })).toHaveAttribute(
+      'aria-current',
+      'page',
+    );
+  }
+  await page.goto('/docs/campaigns');
+  for (const name of [/Campaign editor with enrollment/, /Template library with reusable/]) {
+    const figure = page.getByRole('img', { name });
+    await figure.scrollIntoViewIfNeeded();
+    await expect
+      .poll(() => figure.evaluate((img) => (img as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(0);
+  }
+  const catalog = await page.evaluate(async (url) => {
+    const sdk = await import(url);
+    return sdk.catalog(sdk.defineEvents({ projectCreated: sdk.event('A user saved a project.') }));
+  }, '/sdk/clickman.js');
+  expect(catalog.events[0].name).toBe('project_created');
 });
 
 test('campaign step links and recipient changes show the right outcome without sending anything', async ({

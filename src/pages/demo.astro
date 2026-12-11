@@ -5,59 +5,65 @@ import Demo from '../components/Demo.svelte';
 ---
 
 <Base
-  title="Campaign and analytics demo"
-  description="Follow a four-step onboarding campaign, change the example recipient and explore a read-only analytics dashboard."
+  title="Product analytics demo"
+  description="Explore activity, retention, funnels, saved segments and the event catalog in a read-only ClickMan workspace."
+  wide
 >
-  <section class="page-head">
-    <h1>Follow an onboarding campaign</h1>
-    <p>
-      Pick a step and change the recipient’s activity to see which messages they would receive. This
-      example runs in your browser using fictional data.
-    </p>
-  </section>
-  <noscript
-    ><p>
-      Enable JavaScript to change the example recipient, or <a href="/docs/campaigns"
-        >read the campaign guide</a
-      >.
-    </p></noscript
-  >
-  <CampaignTour client:load />
-  <p class="demo-links">
-    <a href="/docs/campaigns">Build a campaign like this →</a>
-    <a href="#analytics">Explore the analytics dashboard ↓</a>
-  </p>
-  <section id="analytics" class="analytics-demo" aria-labelledby="analytics-demo-title">
-    <h2 id="analytics-demo-title">Analytics dashboard</h2>
-    <p>
-      Explore activity, retention, funnels and saved audiences in a read-only example storefront.
-    </p>
+  <section id="analytics" aria-labelledby="analytics-title">
+    <header class="page-head">
+      <h1 id="analytics-title">Product analytics dashboard</h1>
+      <p>
+        Explore activity, retention, funnels, segments and the event catalog for an example app. The
+        workspace runs in your browser with fictional, read-only data.
+      </p>
+    </header>
     <div class="demo-frame">
       <Demo client:only="svelte"><p slot="fallback">Loading the example dashboard…</p></Demo>
     </div>
   </section>
+  <section class="campaign-example" aria-labelledby="campaign-demo-title">
+    <h2 id="campaign-demo-title">Drip campaign example</h2>
+    <p>
+      Pick a follow-up and change the recipient’s activity to see which messages they would receive.
+    </p>
+    <noscript
+      ><p>
+        Enable JavaScript to change the example recipient, or <a href="/docs/campaigns"
+          >read the campaign guide</a
+        >.
+      </p></noscript
+    >
+    <CampaignTour client:load />
+    <a class="guide" href="/docs/campaigns">See the campaign editor and message templates →</a>
+  </section>
 </Base>
-
 <style>
-  .demo-links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px 30px;
-    margin: 19px 0;
+  .page-head {
+    padding: clamp(24px, 4vw, 52px) 0 clamp(18px, 2vw, 30px);
   }
-  .demo-links a {
-    color: var(--color-brand);
-    font-size: 14px;
-    font-weight: 550;
+  .page-head h1 {
+    margin: 0 0 12px;
   }
-  .demo-links a:hover {
-    text-decoration: underline;
+  .page-head p {
+    margin: 0;
   }
-  .analytics-demo {
-    margin: 65px 0;
+  .campaign-example {
+    padding: 32px 0 65px;
+    border-top: 1px solid var(--color-line);
+    max-width: 1184px;
+    margin: auto;
   }
-  .analytics-demo > p {
-    margin: 12px 0 24px;
+  .campaign-example > p {
     color: var(--color-muted);
+    margin: 12px 0 25px;
+  }
+  .guide {
+    display: inline-block;
+    font-size: 14px;
+    color: var(--color-brand);
+    margin-top: 15px;
+  }
+  .guide:hover {
+    text-decoration: underline;
   }
 </style>

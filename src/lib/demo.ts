@@ -1,25 +1,29 @@
 import { createCachebay, CombinedError } from 'cachebay';
 import { getOperationAST, parse, GraphQLError } from 'graphql';
+import standardCatalog from '../content/standard-events.json' with { type: 'json' };
 export const demoProjectId = '11111111-1111-4111-8111-111111111111';
 
-const computedAt = '2026-10-13T00:00:00Z';
+const computedAt = '2026-11-30T18:00:00Z';
+const reportDay = (offset: number) =>
+  new Date(Date.UTC(2026, 10, 30 + offset)).toISOString().slice(0, 10);
 const definition = {
-  key: 'checkout',
-  name: 'Checkout',
+  key: 'activation',
+  name: 'Signup to subscription',
   steps: [
-    { event: 'product_viewed' },
-    { event: 'cart_added' },
-    { event: 'checkout_started' },
-    { event: 'order_completed' },
+    { event: 'account_created' },
+    { event: 'onboarding_started' },
+    { event: 'project_created' },
+    { event: 'subscription_started' },
   ],
   window: '7d',
   range: '30d',
+  breakdown: 'platform',
 };
 export const demoProject = {
   __typename: 'Project',
   id: demoProjectId,
-  slug: 'example-store',
-  name: 'Example storefront',
+  slug: 'example-workspace',
+  name: 'Example workspace',
   canAdmin: false,
   settings: {},
   funnels: [
@@ -38,11 +42,13 @@ export const demoProject = {
       key: 'actives',
       computedAt,
       result: {
-        days: Array.from({ length: 30 }, (_, i) => ({
-          day: new Date(Date.UTC(2026, 8, 14 + i)).toISOString().slice(0, 10),
-          dau: 150 + i * 7 + [20, -12, 40, 12][i % 4],
-          wau: 820 + i * 14,
-          mau: 4820,
+        days: Array.from({ length: 90 }, (_, i) => ({
+          day: reportDay(i - 89),
+          dau: Math.round(
+            320 + i * 7 + 38 * Math.sin(i / 3) + [12, 25, 28, 14, 3, -37, -21][i % 7],
+          ),
+          wau: 1080 + i * 13,
+          mau: 3410 + i * 20,
         })),
       },
     },
@@ -53,10 +59,12 @@ export const demoProject = {
       computedAt,
       result: {
         events: [
-          { event: 'product_viewed', events: 9024, actors: 4820 },
-          { event: 'cart_added', events: 3218, actors: 2387 },
-          { event: 'checkout_started', events: 2093, actors: 1749 },
-          { event: 'order_completed', events: 1163, actors: 1135 },
+          { event: 'app_opened', events: 18240, actors: 4800 },
+          { event: 'project_created', events: 6320, actors: 2512 },
+          { event: 'account_created', events: 4820, actors: 4820 },
+          { event: 'onboarding_started', events: 3640, actors: 3216 },
+          { event: 'subscription_started', events: 1180, actors: 1135 },
+          { event: 'tutorial_dismissed', events: 184, actors: 150 },
         ],
       },
     },
@@ -66,30 +74,33 @@ export const demoProject = {
       key: 'retention',
       computedAt,
       result: {
-        cohorts: Array.from({ length: 20 }, (_, i) => ({
-          day: new Date(Date.UTC(2026, 8, 14 + i)).toISOString().slice(0, 10),
-          size: 130 + i * 5,
-          d1: 64 + i,
-          d7: 43 + i,
-          d30: null,
+        cohorts: Array.from({ length: 42 }, (_, i) => ({
+          day: reportDay(i - 41),
+          size: 95 + i * 2,
+          d1: i + 1 <= 41 ? 48 + i : null,
+          d7: i + 7 <= 41 ? 32 + Math.floor(i / 2) : null,
+          d30: i + 30 <= 41 ? 20 + Math.floor(i / 3) : null,
         })),
       },
     },
     {
       __typename: 'Report',
       id: 'funnel-demo-report',
-      key: 'funnel:checkout',
+      key: 'funnel:activation',
       computedAt,
       result: {
         key: definition.key,
         name: definition.name,
         steps: definition.steps.map((step, i) => ({
           events: [step.event],
-          actors: [4820, 2387, 1749, 1135][i],
+          actors: [4820, 3216, 2180, 1135][i],
           median_seconds: [null, 48, 130, 380][i],
         })),
-        breakdown_key: null,
-        breakdown: [],
+        breakdown_key: definition.breakdown,
+        breakdown: [
+          { value: 'Web', actors: [2810, 1930, 1290, 650] },
+          { value: 'Desktop', actors: [2010, 1286, 890, 485] },
+        ],
       },
     },
   ],
@@ -97,16 +108,16 @@ export const demoProject = {
     {
       __typename: 'Segment',
       id: 'segment-demo',
-      key: 'checkout_abandoned',
-      name: 'Checkout without purchase',
+      key: 'first_project_pending',
+      name: 'No first project after 3 days',
       definition: {
-        key: 'checkout_abandoned',
-        name: 'Checkout without purchase',
+        key: 'first_project_pending',
+        name: 'No first project after 3 days',
         rule: {
           kind: 'inactive_after',
-          entry: { event: 'checkout_started' },
-          absent: { event: 'order_completed' },
-          after: '24h',
+          entry: { event: 'account_created' },
+          absent: { event: 'project_created' },
+          after: '3d',
           range: '30d',
         },
       },
@@ -115,6 +126,46 @@ export const demoProject = {
       revision: 1,
       members: 614,
       evaluatedAt: computedAt,
+    },
+  ],
+  catalogs: [
+    {
+      __typename: 'Catalog',
+      source: 'Workspace app',
+      savedAt: computedAt,
+      catalog: {
+        version: 1,
+        events: [
+          {
+            name: 'account_created',
+            description: 'A new account completed signup.',
+            properties: [],
+          },
+          {
+            name: 'onboarding_started',
+            description: 'A user began the workspace walkthrough.',
+            properties: [],
+          },
+          {
+            name: 'project_created',
+            description: 'A user saved their first or subsequent project.',
+            properties: [
+              {
+                name: 'platform',
+                type: 'string',
+                values: ['Web', 'Desktop'],
+                required: true,
+                description: 'The client used to create the project.',
+              },
+            ],
+          },
+          {
+            name: 'subscription_started',
+            description: 'An account began a paid subscription.',
+            properties: [],
+          },
+        ],
+      },
     },
   ],
 };
@@ -158,6 +209,8 @@ export function createDemoClient() {
           case 'Analytics':
           case 'Segments':
             return { data: { project: demoProject }, error: null };
+          case 'EventCatalogs':
+            return { data: { project: demoProject, standardCatalog }, error: null };
           default:
             return {
               data: null,
