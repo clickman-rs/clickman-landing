@@ -1,36 +1,72 @@
 ---
-import { onboarding } from '../content/onboarding';
+import { examples } from '../content/demo-campaigns';
 ---
 
 <figure class="flow" aria-labelledby="flow-title">
-  <figcaption>
-    <span class="example"><i aria-hidden="true"></i> Example campaign</span>
-    <strong id="flow-title">New user onboarding</strong>
-  </figcaption>
-  <ol>
-    {
-      onboarding.map((step) => (
-        <li>
-          <a href={`/demo?step=${step.key}#campaign`}>
-            <span class="moment">{step.day}</span>
-            <span class="node" aria-hidden="true" />
-            <span class="action">
-              <span class="channel">
-                {step.channel === 'In-app' ? 'In-app message' : step.channel}
-              </span>
-              <span class="action-title">{step.title}</span>
-              <span class="open" aria-hidden="true">
-                →
-              </span>
-            </span>
-          </a>
-        </li>
-      ))
-    }
-  </ol>
+  <figcaption><strong id="flow-title">Example campaigns</strong></figcaption>
+  {
+    examples.map((example, index) => (
+      <details name="campaign-examples" open={index === 0}>
+        <summary>
+          <>
+            <span>{example.timing}</span>
+            <strong>{example.name}</strong>
+          </>
+        </summary>
+        <p class="enroll">
+          Enroll on <code>{example.entryEvent}</code>
+        </p>
+        <ol>
+          {example.steps.map((step) => (
+            <li>
+              <a href={`/demo?step=${step.key}#campaign`}>
+                <span class="moment">{step.trigger === 'entry' ? step.moment : 'On event'}</span>
+                <span class="node" aria-hidden="true" />
+                <span class="action">
+                  <span class="channel">
+                    {step.trigger === 'entry' ? step.channel : `${step.trigger} · ${step.channel}`}
+                  </span>
+                  <span class="action-title">{step.title}</span>
+                  <span class="open" aria-hidden="true">
+                    →
+                  </span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ol>
+      </details>
+    ))
+  }
 </figure>
-
 <style>
+  details {
+    border-top: 1px solid #ffffff4a;
+  }
+  details + details {
+    margin-top: 16px;
+  }
+  summary {
+    padding: 12px 0 3px;
+    cursor: pointer;
+  }
+  summary span {
+    font-size: 12px;
+    color: #e2ddff;
+    margin-left: 4px;
+  }
+  summary strong {
+    font-size: 18px;
+    margin-left: 10px;
+  }
+  .enroll {
+    color: #e4e1f7;
+    font-size: 13px;
+    margin: 6px 0 13px;
+  }
+  .enroll code {
+    color: white;
+  }
   .flow {
     border-radius: 18px;
     background-color: #30266e;
@@ -46,23 +82,9 @@ import { onboarding } from '../content/onboarding';
     gap: 7px;
     margin-bottom: 23px;
   }
-  .example,
   .moment,
   .channel {
     font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
-  }
-  .example {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    font-size: 11px;
-    color: #eeeaff;
-  }
-  .example i {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #facc15;
   }
   figcaption strong {
     font-size: clamp(23px, 2.2vw, 30px);

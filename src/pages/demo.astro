@@ -6,15 +6,15 @@ import Demo from '../components/Demo.svelte';
 
 <Base
   title="Product analytics demo"
-  description="Explore activity, retention, funnels, saved segments and the event catalog in a read-only ClickMan workspace."
+  description="Explore product analytics, event-triggered campaigns and message templates in a read-only ClickMan workspace."
   wide
 >
   <section id="analytics" aria-labelledby="analytics-title">
     <header class="page-head">
       <h1 id="analytics-title">Product analytics dashboard</h1>
       <p>
-        Explore activity, retention, funnels, segments and the event catalog for an example app. The
-        workspace runs in your browser with fictional, read-only data.
+        Explore the reports, open a campaign workflow or preview a message template. This example
+        project uses read-only data and runs in your browser.
       </p>
     </header>
     <div class="demo-frame">
@@ -22,13 +22,14 @@ import Demo from '../components/Demo.svelte';
     </div>
   </section>
   <section class="campaign-example" aria-labelledby="campaign-demo-title">
-    <h2 id="campaign-demo-title">Drip campaign example</h2>
+    <h2 id="campaign-demo-title">Try a campaign trigger</h2>
     <p>
-      Pick a follow-up and change the recipient’s activity to see which messages they would receive.
+      Record a product event to trigger a message immediately. Switch to timed follow-ups to see
+      which emails an example recipient would receive on days 3, 7 and 10.
     </p>
     <noscript
       ><p>
-        Enable JavaScript to change the example recipient, or <a href="/docs/campaigns"
+        Enable JavaScript to try the campaign triggers, or <a href="/docs/campaigns"
           >read the campaign guide</a
         >.
       </p></noscript

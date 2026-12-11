@@ -313,6 +313,9 @@ code {
   margin-bottom: 70px;
   min-height: 650px;
 }
+.demo-frame .cm-flush {
+  position: relative;
+}
 .skip {
   position: absolute;
   left: 12px;

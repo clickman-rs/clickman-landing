@@ -1,10 +1,13 @@
 # Portable demo and collection packages
 
-The dashboard demo uses `clickman-dashboard-0.5.0.tgz` built from public
-clickman-server commit `c9b0040e4c8a51d91e5d1b44f7243585837de3a5`, with SHA-256
-`f8c6429d6410d53358bde8aa7ac2c1b5754dfe25fdd4f1176f1476d396f4a59e`.
-The fixture's standard event definitions in `src/content/standard-events.json`
-come from `protocol/standard-events.json` in that revision.
+The dashboard demo uses `clickman-dashboard-0.6.0-review.10.tgz`, packed from
+the local clickman-server dashboard review sources based on
+`c9b0040e4c8a51d91e5d1b44f7243585837de3a5`. Its SHA-256 is
+`e9b020f20b875cd645e6d17b50593be6e9bae9e1cd3d17ff0a0e64eeb7265603`.
+From that checkout, run `pnpm --filter @clickman/dashboard pack --pack-destination /absolute/output/directory`.
+The portable archive includes the Campaigns and Templates editors used by the
+landing demo. The fixture's standard event definitions come from the core's
+`protocol/standard-events.json`.
 
 The downloadable browser SDK is `clickman-js-0.1.1.tgz` from SDK commit
 `38e0424425e97abd69e600f8caec42a1b5541ae7`, with SHA-256

@@ -1,5 +1,6 @@
 import { createCachebay, CombinedError } from 'cachebay';
 import { getOperationAST, parse, GraphQLError } from 'graphql';
+import { campaignWorkspace, emailSettings, examples } from '../content/demo-campaigns.ts';
 import standardCatalog from '../content/standard-events.json' with { type: 'json' };
 export const demoProjectId = '11111111-1111-4111-8111-111111111111';
 
@@ -24,8 +25,23 @@ export const demoProject = {
   id: demoProjectId,
   slug: 'example-workspace',
   name: 'Example workspace',
-  canAdmin: false,
-  settings: {},
+  canAdmin: true,
+  settings: {
+    allowed_origins: [],
+    filter_fragments: ['password', 'token'],
+    max_event_age_days: 30,
+    dedup_window_days: 30,
+    retention_days: 90,
+    rotation_lag_seconds: 60,
+    rate_limit: { per_second: 100, burst: 200 },
+  },
+  confirmedEvents: {},
+  writeKeyCopiesEnabled: false,
+  writeKeys: [],
+  accessKeys: [],
+  destinations: [],
+  webhooks: [],
+  webhookLogs: [],
   funnels: [
     {
       __typename: 'Funnel',
@@ -107,7 +123,7 @@ export const demoProject = {
   segments: [
     {
       __typename: 'Segment',
-      id: 'segment-demo',
+      id: '44444444-4444-4444-8444-444444444444',
       key: 'first_project_pending',
       name: 'No first project after 3 days',
       definition: {
@@ -169,55 +185,112 @@ export const demoProject = {
     },
   ],
 };
+const participants = [
+  { id: 'member-1', recipient: 'example-account-1', joined_at: '2026-11-18T09:00:00Z' },
+  { id: 'member-2', recipient: 'example-account-2', joined_at: '2026-11-19T11:30:00Z' },
+];
+
+function campaignHistory(variables: Record<string, unknown>) {
+  const example = examples.find((item) => item.id === variables.campaign);
+  if (!example || variables.offset !== 0) return [];
+  if (variables.kind === 'participants') return participants;
+  const step = example.steps[0];
+  const record = {
+    id: 'example-delivery',
+    recipient: participants[0].recipient,
+    step: step.key,
+    action_key: 'message',
+    action_name: step.title,
+    created_at: '2026-11-18T14:25:00Z',
+  };
+  return variables.kind === 'jobs'
+    ? [{ ...record, status: 'completed' }]
+    : variables.kind === 'releases'
+      ? [{ ...record, type: step.channel === 'Email' ? 'email' : 'in_app' }]
+      : [];
+}
+
+export function demoQuery(name: string, variables: Record<string, unknown> = {}) {
+  switch (name) {
+    case 'Projects':
+      return {
+        projects: {
+          __typename: 'ProjectConnection',
+          edges: [{ __typename: 'ProjectEdge', cursor: demoProjectId, node: demoProject }],
+          pageInfo: {
+            __typename: 'PageInfo',
+            startCursor: demoProjectId,
+            endCursor: demoProjectId,
+            hasPreviousPage: false,
+            hasNextPage: false,
+          },
+        },
+      };
+    case 'DashboardAccess':
+      return { viewer: { __typename: 'Viewer', canCreateProjects: false } };
+    case 'Analytics':
+    case 'Webhooks':
+    case 'ProjectAdmin':
+      return { project: demoProject };
+    case 'Segments':
+      return {
+        project: demoProject,
+        segmentWorkerStatus: {
+          __typename: 'SegmentWorkerStatus',
+          pending: 0,
+          oldest: null,
+          building: 0,
+          failures: [],
+        },
+      };
+    case 'EventCatalogs':
+      return { project: demoProject, standardCatalog };
+    case 'CampaignWorkspace':
+      return { project: { ...demoProject, campaignWorkspace } };
+    case 'CampaignHistory':
+      return { project: { ...demoProject, campaignHistory: campaignHistory(variables) } };
+    case 'EmailSettings':
+      return { project: { ...demoProject, emailSettings } };
+    case 'EmailProviderStreams':
+      return { project: { ...demoProject, emailProviderStreams: [] } };
+    default:
+      throw new Error('This operation requires a connected ClickMan project.');
+  }
+}
+
 export function createDemoClient() {
   return createCachebay({
-    cachePolicy: 'cache-first',
+    cachePolicy: 'network-only',
     suspensionTimeout: 0,
     transport: {
-      http: async ({ query }) => {
-        const operation = getOperationAST(typeof query === 'string' ? parse(query) : query);
-        if (operation?.operation === 'mutation')
-          return {
-            data: null,
-            error: new CombinedError({
-              graphqlErrors: [new GraphQLError('This demo is read-only.')],
-            }),
-          };
-        switch (operation?.name?.value) {
-          case 'Projects':
+      http: async ({ query, variables }) => {
+        try {
+          const op = getOperationAST(typeof query === 'string' ? parse(query) : query);
+          const name = op?.name?.value ?? '';
+          if (op?.operation === 'query') return { data: demoQuery(name, variables), error: null };
+          if (name === 'PreviewMessageTemplate') {
+            const { previewTemplate } = await import('./demo-template.ts');
             return {
               data: {
-                projects: {
-                  __typename: 'ProjectConnection',
-                  edges: [{ __typename: 'ProjectEdge', cursor: demoProject.id, node: demoProject }],
-                  pageInfo: {
-                    __typename: 'PageInfo',
-                    startCursor: demoProject.id,
-                    endCursor: demoProject.id,
-                    hasPreviousPage: false,
-                    hasNextPage: false,
-                  },
-                },
+                previewMessageTemplate: await previewTemplate(
+                  variables?.definition,
+                  variables?.variables,
+                ),
               },
               error: null,
             };
-          case 'DashboardAccess':
-            return {
-              data: { viewer: { __typename: 'Viewer', canCreateProjects: false } },
-              error: null,
-            };
-          case 'Analytics':
-          case 'Segments':
-            return { data: { project: demoProject }, error: null };
-          case 'EventCatalogs':
-            return { data: { project: demoProject, standardCatalog }, error: null };
-          default:
-            return {
-              data: null,
-              error: new CombinedError({
-                networkError: new Error('This operation is unavailable in the demo.'),
-              }),
-            };
+          }
+          throw new Error(
+            name === 'SendTestMessageTemplate'
+              ? 'The public demo can preview messages here. A connected ClickMan project is required for test delivery.'
+              : 'This example workspace is read-only. Changes require a connected ClickMan project.',
+          );
+        } catch (cause) {
+          const message = cause instanceof Error ? cause.message : 'Unable to load this example.';
+          return {
+            data: null,
+            error: new CombinedError({ graphqlErrors: [new GraphQLError(message)] }),
+          };
         }
       },
     },

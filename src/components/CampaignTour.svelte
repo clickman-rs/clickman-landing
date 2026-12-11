@@ -1,6 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
-  import { onboarding } from '../content/onboarding';
+  import { examples, type CampaignExample, type ExampleStep } from '../content/demo-campaigns';
 
   type Profile = 'exploring' | 'activated' | 'unsubscribed';
   const profiles: { value: Profile; label: string }[] = [
@@ -8,70 +8,128 @@
     { value: 'activated', label: 'Created a project on day 2' },
     { value: 'unsubscribed', label: 'Unsubscribed on day 2' },
   ];
-  type Step = (typeof onboarding)[number];
-  let selected = $state<Step>(onboarding[1]);
+  let example = $state<CampaignExample>(examples[0]);
+  let selected = $state<ExampleStep>(examples[0].steps[0]);
   let profile = $state<Profile>('exploring');
+  let recorded = $state<string[]>([]);
   let ready = $state(false);
 
-  function skipReason(step: Step, recipient: Profile) {
-    if (step.channel === 'Email' && recipient === 'unsubscribed')
-      return 'This person has unsubscribed from the onboarding email stream.';
-    if (step.onlyBeforeFirstProject && recipient === 'activated')
+  function skipReason(step: ExampleStep) {
+    if (example.key !== 'onboarding') return '';
+    if (step.channel === 'Email' && profile === 'unsubscribed')
+      return 'This person has unsubscribed from the Product updates email stream.';
+    if (step.onlyBeforeFirstProject && profile === 'activated')
       return 'This person already created a project on day 2.';
     return '';
   }
-  let skipped = $derived(skipReason(selected, profile));
+  let skipped = $derived(skipReason(selected));
+  let waiting = $derived(selected.trigger !== 'entry' && !recorded.includes(selected.trigger));
 
-  onMount(() => {
+  function readLocation() {
     const query = new URLSearchParams(location.search);
-    selected = onboarding.find((step) => step.key === query.get('step')) ?? selected;
-    profile = profiles.find((item) => item.value === query.get('profile'))?.value ?? profile;
+    example =
+      examples.find((item) => item.steps.some((step) => step.key === query.get('step'))) ??
+      examples[0];
+    selected = example.steps.find((step) => step.key === query.get('step')) ?? example.steps[0];
+    profile = profiles.find((item) => item.value === query.get('profile'))?.value ?? 'exploring';
+    recorded = (query.get('events') ?? '')
+      .split(',')
+      .filter((name) =>
+        examples.some((item) =>
+          item.steps.some((step) => step.trigger !== 'entry' && step.trigger === name),
+        ),
+      );
+  }
+  onMount(() => {
+    readLocation();
     ready = true;
   });
 
-  function show(step: Step, recipient: Profile) {
-    selected = step;
-    profile = recipient;
+  function updateLocation() {
     const url = new URL(location.href);
-    url.searchParams.set('step', step.key);
-    url.searchParams.set('profile', recipient);
+    url.searchParams.set('step', selected.key);
+    if (example.key === 'onboarding') url.searchParams.set('profile', profile);
+    else url.searchParams.delete('profile');
+    if (recorded.length) url.searchParams.set('events', recorded.join(','));
+    else url.searchParams.delete('events');
     url.hash = 'campaign';
     history.replaceState(history.state, '', url);
   }
+
+  function chooseCampaign(key: string) {
+    example = examples.find((item) => item.key === key) ?? examples[0];
+    selected = example.steps[0];
+    updateLocation();
+  }
+  function showStep(step: ExampleStep) {
+    selected = step;
+    updateLocation();
+  }
+  function recordEvent() {
+    if (!waiting) return;
+    recorded = [...recorded, selected.trigger];
+    updateLocation();
+  }
 </script>
 
+<svelte:window onpopstate={readLocation} />
 <section class="tour" id="campaign" aria-labelledby="tour-heading">
   <div class="tour-bar">
-    <h2 id="tour-heading">New user onboarding</h2>
-    <label
-      >Example recipient
-      <select
-        disabled={!ready}
-        value={profile}
-        onchange={(event) => show(selected, event.currentTarget.value as Profile)}
-      >
-        {#each profiles as item}<option value={item.value}>{item.label}</option>{/each}
-      </select>
-    </label>
+    <div>
+      <h2 id="tour-heading">{example.name}</h2>
+      <p class="entry">Example account enrolled on <code>{example.entryEvent}</code>.</p>
+    </div>
+    <div class="controls">
+      <label
+        >Example campaign
+        <select
+          disabled={!ready}
+          value={example.key}
+          onchange={(event) => chooseCampaign(event.currentTarget.value)}
+        >
+          {#each examples as item}<option value={item.key}>{item.timing} · {item.name}</option
+            >{/each}
+        </select>
+      </label>
+      {#if example.key === 'onboarding'}
+        <label
+          >Example recipient
+          <select
+            disabled={!ready}
+            value={profile}
+            onchange={(event) => {
+              profile = event.currentTarget.value as Profile;
+              updateLocation();
+            }}
+          >
+            {#each profiles as item}<option value={item.value}>{item.label}</option>{/each}
+          </select>
+        </label>
+      {/if}
+    </div>
   </div>
   <div class="tour-grid">
-    <div class="steps" role="group" aria-label="Campaign steps">
-      {#each onboarding as step}
+    <div
+      class="steps"
+      role="group"
+      aria-label="Campaign steps"
+      style={`--steps: ${example.steps.length}`}
+    >
+      {#each example.steps as step}
         <button
           type="button"
           disabled={!ready}
           aria-pressed={selected.key === step.key}
-          onclick={() => show(step, profile)}
+          onclick={() => showStep(step)}
         >
-          <span class="when">{step.day}</span>
-          <span class="step-copy">
-            <strong>{step.title}</strong>
-            <small
-              >{#if skipReason(step, profile)}<span class="skipped-channel"
+          <span class="when">{step.moment}</span>
+          <span class="step-copy"
+            ><strong>{step.title}</strong><small>
+              {#if skipReason(step)}<span class="skipped-channel"
                   >{step.channel} ·
-                </span>Skipped{:else}{step.channel}{/if}</small
-            >
-          </span>
+                </span>Skipped{:else}{step.channel}{/if}
+            </small></span
+          >
           <span class="arrow" aria-hidden="true">→</span>
         </button>
       {/each}
@@ -84,12 +142,22 @@
       aria-atomic="true"
     >
       <div class="inspect-head">
-        <span>{selected.day} · {selected.channel}</span>
-        <span class:skipped={Boolean(skipped)} class="outcome"
-          >{skipped ? 'Skipped' : 'Would send'}</span
+        <span
+          >{selected.trigger === 'entry' ? selected.moment : selected.trigger} · {selected.channel}</span
+        >
+        <span class:skipped={Boolean(skipped) || waiting} class="outcome"
+          >{waiting ? 'Waiting for event' : skipped ? 'Skipped' : 'Would send'}</span
         >
       </div>
-      {#if skipped}
+      {#if waiting}
+        <div class="skip-note">
+          <h3>Waiting for {selected.trigger}</h3>
+          <p>This step runs when the app records that event for the enrolled account.</p>
+          <button class="record" type="button" onclick={recordEvent}
+            >Record {selected.trigger}</button
+          >
+        </div>
+      {:else if skipped}
         <div class="skip-note">
           <h3>Skip this email</h3>
           <p>{skipped}</p>
@@ -102,12 +170,51 @@
           <h3>{selected.subject}</h3>
           <p>{selected.message}</p>
         </div>
+        {#if selected.trigger !== 'entry'}
+          <button
+            class="reset"
+            type="button"
+            onclick={() => {
+              recorded = recorded.filter((name) => name !== selected.trigger);
+              updateLocation();
+            }}>Reset event</button
+          >
+        {/if}
       {/if}
     </div>
   </div>
 </section>
 
 <style>
+  .controls {
+    display: grid;
+    gap: 9px;
+  }
+  .controls select {
+    max-width: 100%;
+    min-width: 0;
+  }
+  .entry {
+    margin: 8px 0 0;
+    font-size: 13px;
+  }
+  .record,
+  .reset {
+    margin-top: 15px;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .record {
+    padding: 8px 12px;
+    background: var(--color-brand);
+    color: white;
+    border-radius: 5px;
+    overflow-wrap: anywhere;
+  }
+  .reset {
+    color: var(--color-brand);
+    text-decoration: underline;
+  }
   .tour {
     overflow: hidden;
     border: 1px solid #d9d4eb;
@@ -154,7 +261,7 @@
     flex-direction: column;
     gap: 3px;
   }
-  button {
+  .steps button {
     display: grid;
     grid-template-columns: 62px minmax(0, 1fr) 15px;
     gap: 12px;
@@ -167,10 +274,10 @@
     border-radius: 6px;
     cursor: pointer;
   }
-  button:hover {
+  .steps button:hover {
     background: #f4f2fb;
   }
-  button[aria-pressed='true'] {
+  .steps button[aria-pressed='true'] {
     box-shadow: inset 3px 0 var(--color-brand);
     background: #eae6ff;
     color: #302578;
@@ -199,7 +306,7 @@
   .arrow {
     opacity: 0;
   }
-  button[aria-pressed='true'] .arrow {
+  .steps button[aria-pressed='true'] .arrow {
     opacity: 1;
   }
   .inspect {
@@ -265,13 +372,13 @@
     }
     .steps {
       display: grid;
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+      grid-template-columns: repeat(var(--steps), minmax(0, 1fr));
       gap: 3px;
       border-right: 0;
       border-bottom: 1px solid #dfdbea;
       padding: 8px;
     }
-    button {
+    .steps button {
       display: flex;
       flex-direction: column;
       justify-content: center;
@@ -288,7 +395,7 @@
       overflow: hidden;
       clip-path: inset(50%);
     }
-    button[aria-pressed='true'] {
+    .steps button[aria-pressed='true'] {
       box-shadow: inset 0 -2px var(--color-brand);
     }
     .skipped-channel {

@@ -12,7 +12,7 @@ const { guide } = Astro.props;
 const screenshots = {
   campaign: {
     image: campaignEditor,
-    caption: 'Campaign editor with enrollment and four scheduled steps.',
+    caption: 'Campaign editor showing two steps triggered by product events after signup.',
   },
   templates: {
     image: templateLibrary,
@@ -106,14 +106,16 @@ const sections = guide.sections.map((section) => ({
     {
       guide.slug === 'campaigns' && (
         <p>
-          <a href="/demo#campaign">Explore the four-step onboarding example →</a>
+          <a href="/demo?report=campaigns#analytics">Open Campaigns</a> ·
+          <a href="/demo?report=templates#analytics">Open Templates</a> ·
+          <a href="/demo#campaign">Try an event or a timed follow-up →</a>
         </p>
       )
     }
     {
       ['segments', 'rust'].includes(guide.slug) && (
         <p>
-          <a href="/docs/campaigns">Build an onboarding campaign →</a>
+          <a href="/docs/campaigns">Build a campaign →</a>
         </p>
       )
     }

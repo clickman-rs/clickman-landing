@@ -4,8 +4,8 @@ Uses the same site stack as `ferment-landing`: Astro 5, Tailwind 4 through Vite,
 static output, slash-free file URLs, sitemap, and Cloudflare Pages. The homepage
 introduces product analytics for web and native apps. The example Overview is
 captured from the standalone dashboard. Retention, Funnels, Segments and Events
-link directly to reports in the interactive reader workspace at `/demo`.
-The drip campaigns section links to a separate onboarding example on that page.
+link directly to reports in the interactive example workspace at `/demo`.
+The operator tabs Campaigns and Templates open the actual workflow and template editors with sample data. A separate walkthrough demonstrates event-triggered steps and timed follow-ups.
 Both demos use fictional data in the browser.
 
 ```sh
@@ -38,18 +38,16 @@ static assets. The demo archive in `vendor/` is committed as a portable build
 input; refresh it from `clickman-server/packages/dashboard` using `pnpm pack`
 when the shared component changes. No unpublished npm package is required.
 
-The campaign example and its four step links share `src/content/onboarding.ts`.
-The walkthrough models a first project or a marketing unsubscribe on day two.
+The dashboard, homepage and recipient walkthrough share the campaigns in `src/content/demo-campaigns.ts`. Project milestones runs on recorded events. New user onboarding uses delayed steps and sample recipient conditions.
 `/docs/analytics` covers the reports. `/docs/campaigns` shows the operator's
 workflow editor and template library and covers testing and delivery.
 
-To refresh the product screenshots, start the current standalone workspace with
-`pnpm --filter @clickman/web dev --port 4414` in clickman-server, then run
-`node scripts/capture-product.mjs http://127.0.0.1:4414` here on Node 22.22.0
-with Playwright Chromium installed. The capture script supplies local sample
-query responses to the actual UI. The operator screenshots were captured from
-dashboard 0.6.0-review.10. The interactive demo uses the packaged reader
-workspace listed in `vendor/README.md`.
+To refresh the product screenshots, build this site, start `pnpm preview`, then
+run `node scripts/capture-product.mjs http://127.0.0.1:4321` with Playwright
+Chromium installed. Build again to optimize the captured images.
+The screenshots use the same operator workspace and example data as `/demo`.
+The demo's Cachebay transport serves queries and renders template previews
+in the browser. Saves, provider calls and outbound deliveries are disabled.
 
 The static `/docs/mcp` guide explains the core stdio executable, authenticated
 GraphQL endpoints and optional writes. Documentation renders section headings

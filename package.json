@@ -17,12 +17,13 @@
     "sharp": "0.34.5",
     "@astrojs/sitemap": "3.7.3",
     "@astrojs/svelte": "7.2.5",
-    "@clickman/dashboard": "file:vendor/clickman-dashboard-0.5.0.tgz",
+    "@clickman/dashboard": "file:vendor/clickman-dashboard-0.6.0-review.10.tgz",
     "@tailwindcss/vite": "4.2.1",
     "tailwindcss": "4.2.1",
     "svelte": "^5.57.2",
     "cachebay": "0.11.3",
-    "graphql": "^16.11.0"
+    "graphql": "^16.11.0",
+    "liquidjs": "10.31.0"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",

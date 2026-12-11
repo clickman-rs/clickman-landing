@@ -215,9 +215,9 @@ export const guides: Guide[] = [
   },
   {
     slug: 'campaigns',
-    title: 'Build an onboarding campaign',
+    title: 'Build a campaign',
     description:
-      'Choose who enters, schedule follow-ups and test the messages your users will receive.',
+      'Choose who enters, trigger steps on product events or after a delay, and test your messages.',
     sections: [
       {
         title: 'Choose an entry trigger',
@@ -226,7 +226,7 @@ export const guides: Guide[] = [
       {
         title: 'Add steps and actions',
         screenshot: 'campaign',
-        text: 'Choose the entry trigger, another event or a segment for a step. Add a delay to schedule the step relative to its trigger. In this example the welcome appears at signup and follow-up emails are due 3, 7 and 10 days later. Your host can supply conditions such as whether a first project exists. ClickMan checks eligibility again when the action comes due.',
+        text: 'Choose the entry trigger, another tracked event or segment entry for each step. Project milestones enrolls on account_created. Its in-app step runs immediately on project_created and its email step waits for subscription_started. New user onboarding uses the same entry event and schedules follow-ups 3, 7 and 10 days later. Your host can supply conditions such as whether a first project exists. ClickMan checks eligibility again when the action comes due.',
       },
       {
         title: 'Combine actions in a step',

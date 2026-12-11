@@ -121,9 +121,7 @@ test('the actual shared dashboard demo works without backend or mutation access'
     'Product analytics for web and native apps.',
   );
   await expect(page).toHaveTitle('Product analytics for web and native apps — ClickMan');
-  await expect(
-    page.getByRole('heading', { name: 'Drip campaigns', exact: true }),
-  ).not.toBeInViewport();
+  await expect(page.getByRole('heading', { name: 'Campaigns', exact: true })).not.toBeInViewport();
   await page.getByRole('link', { name: 'Explore the analytics demo' }).click();
   await expect(page.getByRole('heading', { name: 'Product analytics dashboard' })).toBeInViewport();
   await expect(
@@ -153,8 +151,18 @@ test('the actual shared dashboard demo works without backend or mutation access'
   );
   await page.goBack();
   await expect(page.getByRole('cell', { name: /^No first project after 3 days/ })).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Settings', exact: true })).toHaveCount(0);
-  await expect(page.getByRole('button', { name: '+ New funnel' })).toHaveCount(0);
+  await expect(
+    page.getByRole('navigation', { name: 'Analytics sections' }).getByRole('button'),
+  ).toHaveText([
+    'Overview',
+    'Retention',
+    'Funnels',
+    'Segments',
+    'Campaigns',
+    'Templates',
+    'Events',
+    'Settings',
+  ]);
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   await page.screenshot({ path: 'tmp/demo-mobile.png', fullPage: true });
@@ -175,7 +183,7 @@ test('homepage report links open the matching workspace section and the guide sh
     );
   }
   await page.goto('/docs/campaigns');
-  for (const name of [/Campaign editor with enrollment/, /Template library with reusable/]) {
+  for (const name of [/Campaign editor showing/, /Template library with reusable/]) {
     const figure = page.getByRole('img', { name });
     await figure.scrollIntoViewIfNeeded();
     await expect
@@ -197,6 +205,7 @@ test('campaign step links and recipient changes show the right outcome without s
     if (request.method() === 'POST') writes.push(request.url());
   });
   await page.goto('/');
+  await page.locator('summary').filter({ hasText: 'Timed follow-ups' }).click();
   await page.getByRole('link', { name: /Day 7.*Offer a project checklist/ }).click();
   const campaign = page.getByRole('region', { name: 'New user onboarding', exact: true });
   const step = page.getByRole('region', { name: 'Selected step' });
@@ -213,7 +222,7 @@ test('campaign step links and recipient changes show the right outcome without s
   await campaign.getByRole('button', { name: /Day 10/ }).click();
   await expect(step.getByRole('heading', { name: 'How was your first week?' })).toBeVisible();
   await recipient.selectOption('unsubscribed');
-  await expect(step).toContainText('unsubscribed from the onboarding email stream');
+  await expect(step).toContainText('unsubscribed from the Product updates email stream');
   await campaign.getByRole('button', { name: /Signup/ }).click();
   await expect(step.getByRole('heading', { name: 'Welcome to your workspace' })).toBeVisible();
   await expect(step).toContainText('Would send');
@@ -229,6 +238,7 @@ test('campaign preview and navigation fit a narrow phone', async ({ page }) => {
   await page.goto('/');
   const header = page.getByRole('navigation', { name: 'Main navigation' });
   await expect(header.getByRole('link', { name: 'Pricing' })).toBeVisible();
+  await page.locator('summary').filter({ hasText: 'Timed follow-ups' }).click();
   await page.getByRole('link', { name: /Day 3.*getting-started guide/ }).click();
   const step = page.getByRole('region', { name: 'Selected step' });
   await expect(page.getByLabel('Example recipient')).toBeEnabled();
@@ -238,5 +248,81 @@ test('campaign preview and navigation fit a narrow phone', async ({ page }) => {
   await expect(
     step.getByRole('heading', { name: 'Three steps to your first project' }),
   ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});
+
+test('the operator tabs open event and timed workflows and render message templates locally', async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') writes.push(request.url());
+  });
+  await page.goto('/demo');
+  const tabs = page.getByRole('navigation', { name: 'Analytics sections' });
+  await tabs.getByRole('button', { name: 'Campaigns', exact: true }).click();
+  await page.getByRole('button', { name: 'Project milestones', exact: true }).click();
+  const workflow = page.getByRole('region', { name: 'Campaign workflow' });
+  await expect(workflow).toContainText('Immediately on project_created');
+  await expect(workflow).toContainText('Immediately on subscription_started');
+  await workflow.getByRole('button', { name: /Step 1/ }).click();
+  await expect(page.getByRole('region', { name: 'Selected settings' })).toContainText(
+    'project_created',
+  );
+  await page.reload();
+  await expect(workflow).toContainText('Immediately on project_created');
+  await page.getByRole('button', { name: 'Activity', exact: true }).click();
+  await expect(page.getByRole('cell', { name: 'example-account-1', exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Message deliveries' }).click();
+  await expect(page.getByRole('cell', { name: 'in_app', exact: true })).toBeVisible();
+  await tabs.getByRole('button', { name: 'Campaigns', exact: true }).click();
+  await page.getByRole('button', { name: 'New user onboarding', exact: true }).click();
+  for (const days of [3, 7, 10])
+    await expect(workflow).toContainText(days + ' days after account_created');
+
+  await tabs.getByRole('button', { name: 'Templates', exact: true }).click();
+  for (const [key, frame] of [
+    ['milestones-first-project', 'HTML in-app preview'],
+    ['onboarding-day-3', 'HTML email preview'],
+  ]) {
+    await page.getByRole('button', { name: key, exact: true }).click();
+    await page.getByRole('button', { name: 'Preview message', exact: true }).click();
+    await expect(page.frameLocator('iframe[title="' + frame + '"]').locator('body')).toContainText(
+      'Hi Alex,',
+    );
+    await page.getByText('Liquid variables', { exact: true }).click();
+    await page.getByLabel('Preview variables').fill('{"recipient":{"name":"Robin"}}');
+    await page.getByRole('button', { name: 'Preview message', exact: true }).click();
+    await expect(page.frameLocator('iframe[title="' + frame + '"]').locator('body')).toContainText(
+      'Hi Robin,',
+    );
+    await page.getByRole('button', { name: 'Save template' }).click();
+    await expect(page.getByRole('alert')).toContainText('read-only');
+    await tabs.getByRole('button', { name: 'Templates', exact: true }).click();
+  }
+  expect(writes).toEqual([]);
+});
+
+test('an enrolled recipient waits for a specific event and reacts immediately when it is recorded', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/');
+  await page.getByRole('link', { name: /project_created.*Show sharing tools/ }).click();
+  const step = page.getByRole('region', { name: 'Selected step' });
+  await expect(step.getByRole('heading')).toHaveText('Waiting for project_created');
+  await step.getByRole('button', { name: 'Record project_created' }).click();
+  await expect(step.getByRole('heading')).toHaveText('Your first project is ready');
+  await page.reload();
+  await expect(step.getByRole('heading')).toHaveText('Your first project is ready');
+  await page.getByRole('button', { name: /Subscription.*team setup tips/ }).click();
+  await expect(step.getByRole('heading')).toHaveText('Waiting for subscription_started');
+  await step.getByRole('button', { name: 'Record subscription_started' }).click();
+  await expect(step.getByRole('heading')).toHaveText('Set up your team workspace');
+  await step.getByRole('button', { name: 'Reset event' }).click();
+  await expect(step.getByRole('heading')).toHaveText('Waiting for subscription_started');
+  await page.getByLabel('Example campaign').selectOption('onboarding');
+  await page.getByRole('button', { name: /Day 3/ }).click();
+  await expect(step.getByRole('heading')).toHaveText('A little help with your first project');
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });
