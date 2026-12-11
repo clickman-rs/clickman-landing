@@ -1,353 +1,353 @@
 ---
 import Base from '../layouts/Base.astro';
+import CampaignFlow from '../components/CampaignFlow.astro';
 import Platforms from '../components/Platforms.astro';
 import FunnelPreview from '../components/FunnelPreview.astro';
-import SdkExamples from '../components/SdkExamples.astro';
 import Agentic from '../components/Agentic.astro';
-import { cloud, source, plans } from '../config';
+import SdkExamples from '../components/SdkExamples.astro';
+import { cloud, plans } from '../config';
 ---
 
-<Base title="Product analytics for web and native apps">
-  <section class="hero">
-    <div>
-      <div class="eyebrow"><span class="status-dot"></span> OPEN SOURCE · AGENTIC ANALYTICS</div>
-      <h1>Product analytics<br />for web and <span class="hero-native">native apps.</span></h1>
-      <p>
-        Find where users drop off. Configure funnels and segments with an AI agent, then trigger
-        webhooks when users enter a segment.
+<Base
+  title="Drip campaigns and product analytics"
+  description="Turn product events and saved audiences into drip campaigns. Schedule email, in-app messages and signed webhooks with the open-source ClickMan engine."
+>
+  <section class="campaign-hero" aria-labelledby="home-title">
+    <div class="intro">
+      <p class="category">Open-source marketing automation</p>
+      <h1 id="home-title">Turn product events into <em>drip campaigns.</em></h1>
+      <p class="deck">
+        Welcome someone in the app at signup. Send a guide three days later if they still haven’t
+        created their first project.
       </p>
       <div class="actions">
-        <a class="button accent" href={cloud}>Start free <span aria-hidden="true">↗</span></a>
-        <a class="button secondary" href="/demo"
-          >Explore the demo <span aria-hidden="true">→</span></a
+        <a class="button accent" href="/demo"
+          >Explore a campaign <span aria-hidden="true">→</span></a
         >
+        <a class="button secondary" href="/docs/self-host">Self-host ClickMan</a>
       </div>
     </div>
-    <aside class="hero-note">
-      <span class="mono">OPEN-SOURCE RUST CORE</span>
-      <h2>Self-hosted<br />or Cloud.</h2>
-      <p>
-        Run the analytics server independently or embed the dashboard in an existing application.
-      </p>
-      <a href={source}>Explore the source <span aria-hidden="true">↗</span></a>
-    </aside>
+    <CampaignFlow />
   </section>
 
-  <Platforms />
-
-  <section class="funnel-section" aria-labelledby="journey-heading">
+  <section class="section controls" aria-labelledby="controls-heading">
     <div class="section-title">
-      <h2 id="journey-heading">Where do<br />users drop off?</h2>
+      <h2 id="controls-heading">How a campaign runs</h2>
+      <a class="text-link" href="/docs/campaigns"
+        >Campaign guide <span aria-hidden="true">→</span></a
+      >
+    </div>
+    <div class="controls-grid">
+      <article>
+        <h3>Choose who enters</h3><p>
+          Start on a product event or when someone joins a segment. Limit enrollment to a fixed
+          number of people for a launch offer.
+        </p>
+      </article>
+      <article>
+        <h3>Set the timing</h3><p>
+          Run a step immediately, after a delay or on the next event. Check eligibility again before
+          a scheduled email goes out.
+        </p>
+      </article>
+      <article>
+        <h3>Combine actions</h3><p>
+          Send an email, show a message in the app or call a signed webhook. A step can wait for a
+          previous action to succeed.
+        </p>
+      </article>
+    </div>
+    <div class="launch-example">
+      <div>
+        <h3>A launch offer for the first 500 people</h3>
+        <p>
+          ClickMan reserves each place once. Your app applies the credit using the action’s unique
+          ID, including on retries.
+        </p>
+      </div>
+      <ol aria-label="Example actions at first sign-in">
+        <li><span>At first sign-in</span><strong>Grant $1 in credits</strong></li>
+        <li><span>After the grant succeeds</span><strong>Show an in-app confirmation</strong></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="analytics-heading">
+    <div class="section-title">
+      <h2 id="analytics-heading">Find the drop-off worth following up.</h2>
       <p>
-        Follow the steps from signup to the first useful action and a subscription. Identify stages
-        where users leave the funnel.
+        A funnel shows where people stop. A segment keeps track of who reached that point, so you
+        can reach them with a campaign.
       </p>
     </div>
     <FunnelPreview />
-    <p class="preview-caption">
-      Illustrative onboarding funnel. Explore activity, retention and saved audiences in the <a
-        href="/demo">interactive demo →</a
+    <div class="under-chart">
+      <a class="text-link" href="/demo#analytics"
+        >Explore the analytics demo <span aria-hidden="true">→</span></a
       >
-    </p>
-  </section>
-
-  <section class="section">
-    <div class="section-title">
-      <h2>Event delivery<br />for native apps.</h2>
-      <p>
-        Local queues preserve pending events through app restarts and offline periods. Delivery
-        follows the application lifecycle.
-      </p>
-    </div>
-    <div class="features">
-      <article>
-        <span class="feature-number">01</span>
-        <h3>Keep a local queue</h3>
-        <p>
-          SQLite in the native SDKs. IndexedDB in the browser. Pending events stay queued through
-          restarts and offline periods, within configured queue limits.
-        </p>
-      </article>
-      <article>
-        <span class="feature-number">02</span>
-        <h3>Deliver with the app</h3>
-        <p>
-          Swift and Android handle background delivery and reconnects. Native SDKs send gzip batches
-          and retry failed requests. Rust uses the host’s HTTP client and runtime.
-        </p>
-      </article>
-      <article>
-        <span class="feature-number">03</span>
-        <h3>Make collection explicit</h3>
-        <p>
-          Identify signed-in users with opaque IDs and reset on logout. Browser collection follows
-          the application’s consent decision, with page tracking enabled explicitly.
-        </p>
-      </article>
+      <Agentic />
     </div>
   </section>
-
-  <Agentic />
 
   <section class="section" id="sdks" aria-labelledby="sdk-heading">
     <div class="section-title">
-      <h2 id="sdk-heading">SDKs for web<br />and native apps.</h2>
+      <h2 id="sdk-heading">Connect the apps your users already use.</h2>
       <p>
-        Record product events with JavaScript, Swift, Kotlin or Rust. Each connection guide includes
-        installation and delivery details.
+        Track events on the web, on mobile or in a desktop app. The SDKs keep a local queue for
+        offline delivery.
       </p>
     </div>
+    <Platforms />
     <SdkExamples />
+    <p class="sdk-privacy">
+      Browser collection follows the user’s consent. Projects control retention and identity
+      erasure.
+      <a class="text-link" href="/docs/privacy">Privacy controls →</a>
+    </p>
   </section>
 
-  <section class="section" aria-labelledby="activation-heading">
+  <section class="section deployment" aria-labelledby="deployment-heading">
     <div class="section-title">
-      <h2 id="activation-heading">Trigger actions<br />from segments.</h2>
+      <h2 id="deployment-heading">Where to run ClickMan</h2>
       <p>
-        Save the people who reached a stage, or wait for a missing follow-up. Trigger a webhook when
-        someone enters the segment.
-      </p>
-    </div>
-    <ol class="activation-flow" role="list">
-      <li>
-        <span class="flow-label">01 / EVENT</span>
-        <h3>A user creates a project</h3>
-        <code>project_created</code>
-        <p>The app records a useful action. The event becomes a step in the activation funnel.</p>
-      </li>
-      <li>
-        <span class="flow-label">02 / SEGMENT</span>
-        <h3>No subscription after 24h</h3>
-        <code>subscription_started</code>
-        <p>
-          A delayed rule groups people who created a project and haven’t subscribed within the
-          chosen window.
-        </p>
-      </li>
-      <li>
-        <span class="flow-label">03 / ACTION</span>
-        <h3>Send a signed webhook</h3>
-        <span class="destination">Webhook <span aria-hidden="true">→</span> Backend / Zapier</span>
-        <p>
-          Clickman sends a signed webhook on entry. Connect a backend workflow and review or retry
-          deliveries.
-        </p>
-      </li>
-    </ol>
-    <a class="section-link" href="/docs/segments"
-      >Configure segments and webhooks <span aria-hidden="true">→</span></a
-    >
-  </section>
-
-  <section class="section" aria-labelledby="deployment-heading">
-    <div class="section-title">
-      <h2 id="deployment-heading">Self-hosted<br />or Clickman Cloud.</h2>
-      <p>
-        Both versions use the same analytics core. Self-host the server or use Cloud for managed
-        projects, team access and billing.
+        Run the Rust engine on your infrastructure, embed it in a product, or use Cloud for managed
+        projects and team access.
       </p>
     </div>
     <div class="choice-grid">
       <article class="choice">
-        <span class="mono muted">OPEN SOURCE / SELF-HOSTED</span>
-        <h3>Self-host the analytics engine</h3>
+        <h3>Self-hosted</h3>
         <p>
-          Run the Rust core alongside an existing application. Use the standalone dashboard or embed
-          it in a Svelte host.
+          Run the API and worker alongside your PostgreSQL database. Use the standalone dashboard or
+          embed it in your admin.
         </p>
-        <ul>
-          <li>Operator-managed infrastructure and databases</li><li>
-            PostgreSQL or ClickHouse analytics
-          </li><li>Standalone or embedded dashboard</li><li>Headless API and MCP tools</li>
-        </ul>
-        <a class="button secondary" href="/docs/self-host"
-          >Read the setup guide <span aria-hidden="true">→</span></a
+        <a class="text-link" href="/docs/self-host"
+          >Set up the open-source core <span aria-hidden="true">→</span></a
         >
       </article>
       <article class="choice cloud">
-        <span class="mono muted">CLICKMAN CLOUD</span>
-        <h3>Manage projects and team access</h3>
+        <h3>ClickMan Cloud</h3>
         <p>
-          Create an organization, connect projects and invite members with access to the projects
-          they need.
+          Manage projects, roles and event allowances for your organization. The free plan includes {
+            plans[0].budget.toLocaleString('en-US')
+          } events per month.
         </p>
-        <ul>
-          <li>Organizations and multiple projects</li><li>Invitations and project roles</li><li>
-            Free and paid event allowances
-          </li><li>Browser assistant for reports and drafts</li>
-        </ul>
-        <a class="button" href={cloud}>Start free <span aria-hidden="true">↗</span></a>
+        <a class="text-link" href={cloud}
+          >{cloud === '/docs/cloud' ? 'Read the Cloud setup guide' : 'Start free'}
+          <span aria-hidden="true">→</span></a
+        >
       </article>
-    </div>
-    <div class="pricing-summary">
-      <div>
-        <span class="mono muted">CLOUD / START FREE</span><p>
-          <strong>{plans[0].budget.toLocaleString('en-US')}</strong> events per month on Free.
-        </p>
-      </div>
-      <p>
-        Paid includes <strong>{plans[1].budget.toLocaleString('en-US')}</strong> events per month.
-      </p>
-      <a href="/pricing">Compare plans <span aria-hidden="true">→</span></a>
-    </div>
-  </section>
-
-  <section class="section" aria-labelledby="privacy-heading">
-    <div class="section-title">
-      <h2 id="privacy-heading">Privacy controls<br />for product analytics.</h2>
-      <p>
-        Control browser collection, filter sensitive properties and configure analytics retention
-        and erasure.
-      </p>
-    </div>
-    <div class="features">
-      <article>
-        <h3>Consent-controlled browser tracking</h3><p>
-          The JavaScript SDK stores and sends analytics only when collection is enabled through the
-          application’s consent decision. It uses no tracking cookies or fingerprinting.
-        </p>
-      </article>
-      <article>
-        <h3>Sensitive-field filtering</h3><p>
-          Known sensitive properties are filtered before browser storage and again during server
-          ingestion. Event names, IDs and custom fields remain under application control.
-        </p>
-      </article>
-      <article>
-        <h3>Retention and erasure</h3><p>
-          Configure project retention and erase an actor’s analytics history, including linked
-          browser visitors and pending webhook deliveries.
-        </p>
-      </article>
-    </div>
-    <a class="section-link" href="/docs/privacy"
-      >Privacy controls and GDPR considerations <span aria-hidden="true">→</span></a
-    >
-  </section>
-
-  <section class="cta">
-    <span class="eyebrow justify-center">GET STARTED WITH CLICKMAN</span>
-    <h2>Start collecting product events.</h2>
-    <div class="actions">
-      <a class="button accent" href={cloud}>Start free <span aria-hidden="true">↗</span></a><a
-        class="button secondary"
-        href="/docs">Connect an app <span aria-hidden="true">→</span></a
-      >
     </div>
   </section>
 </Base>
 
 <style>
-  .funnel-section {
-    padding: 36px 0 0;
+  .campaign-hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1.06fr) minmax(0, 0.94fr);
+    align-items: center;
+    gap: clamp(30px, 4.5vw, 72px);
+    padding: clamp(44px, 5vw, 74px) 0;
   }
-  .preview-caption {
-    font-size: 12px;
-    color: var(--color-muted);
-    margin: 19px 0 0;
-    line-height: 1.7;
-  }
-  .preview-caption a {
+  .category {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0;
+    font: 600 12px/1.3 var(--font-sans);
     color: var(--color-brand);
   }
-  .activation-flow {
+  .category::before {
+    content: '';
+    display: block;
+    width: 22px;
+    height: 2px;
+    background: currentColor;
+  }
+  h1 {
+    margin: 18px 0 22px;
+    font-size: clamp(48px, 5.1vw, 74px);
+    line-height: 1.025;
+    letter-spacing: -0.053em;
+    text-wrap: balance;
+  }
+  h1 em {
+    display: inline-block;
+    color: var(--color-brand);
+    font-style: normal;
+  }
+  .deck {
+    max-width: 510px;
+    font-size: clamp(16px, 1.35vw, 19px);
+    line-height: 1.55;
+    color: var(--color-muted);
+    margin: 0 0 27px;
+  }
+  .controls {
+    border-top: 1px solid var(--color-line);
+  }
+  .controls .section-title {
+    align-items: center;
+    justify-content: space-between;
+    display: flex;
+    gap: 20px;
+  }
+  .text-link {
+    color: var(--color-brand);
+    font-weight: 600;
+    font-size: 14px;
+  }
+  .text-link:hover,
+  .under-chart a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .controls-grid {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 28px;
+    gap: clamp(24px, 3.2vw, 55px);
+  }
+  .controls-grid article {
+    border-top: 2px solid #a89fe6;
+    padding-top: 18px;
+  }
+  .controls-grid h3 {
+    margin: 0 0 8px;
+  }
+  .controls-grid p {
     margin: 0;
-    padding: 0;
-    list-style: none;
+    color: var(--color-muted);
+    font-size: 15px;
   }
-  .activation-flow li {
-    padding: 26px 0 20px;
-    border-top: 3px solid var(--color-brand);
+  .launch-example {
+    margin-top: 30px;
+    padding: clamp(19px, 2.4vw, 32px);
+    border: 1px solid #e0dbe8;
+    border-radius: 12px;
+    background: #f3f1f9;
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    align-items: center;
+    gap: clamp(22px, 3.5vw, 48px);
   }
-  .activation-flow li:last-child {
-    border-color: var(--color-accent);
+  .launch-example h3 {
+    margin: 0 0 6px;
   }
-  .flow-label {
-    font:
-      11px ui-monospace,
-      monospace;
-    letter-spacing: 0.04em;
+  .launch-example p {
+    font-size: 14px;
+    margin: 0;
+    max-width: 460px;
     color: var(--color-muted);
   }
-  .activation-flow h3 {
-    font-size: 22px;
-    line-height: 1.25;
-    min-height: 56px;
-    margin: 16px 0 18px;
-    max-width: 250px;
+  .launch-example ol {
+    display: flex;
+    gap: 24px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
   }
-  .activation-flow code,
-  .destination {
-    display: inline-block;
-    font-size: 11px;
-    background: var(--color-brand-soft);
-    padding: 8px 11px;
-    border-radius: 5px;
+  .launch-example li {
+    flex: 1 1 0;
+    position: relative;
+    padding: 11px 13px;
+    background: #fff;
+    border: 1px solid #d8d2e7;
+    border-radius: 7px;
+    display: grid;
+    align-content: center;
+    gap: 4px;
+  }
+  .launch-example li + li::before {
+    content: '→';
+    position: absolute;
+    right: calc(100% + 5px);
+    top: 50%;
+    transform: translateY(-50%);
     color: var(--color-brand);
   }
-  .destination {
-    background: var(--color-accent-soft);
-    color: var(--color-ink);
+  .launch-example li span {
+    font-size: 12px;
+    line-height: 1.3;
+    color: var(--color-muted);
   }
-  .activation-flow p {
+  .launch-example li strong {
+    font-size: 15px;
+    line-height: 1.3;
+  }
+  .under-chart {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px 28px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    align-items: center;
+    margin-top: 19px;
+  }
+  .sdk-privacy {
+    margin: 18px 0 0;
     font-size: 14px;
     color: var(--color-muted);
   }
-  .section-link {
-    display: inline-block;
-    margin-top: 12px;
-    color: var(--color-brand);
-    font-size: 13px;
-  }
-  .pricing-summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 30px;
-    margin-top: 32px;
-  }
-  .pricing-summary p {
-    font-size: 13px;
-    color: var(--color-muted);
-    margin: 8px 0;
-  }
-  .pricing-summary strong {
-    color: var(--color-ink);
-    font-weight: 600;
-  }
-  .pricing-summary a {
-    color: var(--color-brand);
-    font-size: 13px;
+  .sdk-privacy a {
     white-space: nowrap;
   }
-  @media (max-width: 850px) {
-    .pricing-summary {
-      flex-wrap: wrap;
-      gap: 15px 30px;
+  .deployment {
+    border-bottom: 0;
+  }
+  .choice h3 {
+    margin-top: 0;
+  }
+  @media (max-width: 740px) {
+    .campaign-hero {
+      grid-template-columns: 1fr;
+      gap: 30px;
+    }
+    h1 {
+      max-width: 630px;
+    }
+    .deck {
+      max-width: 570px;
+    }
+    .launch-example {
+      grid-template-columns: 1fr;
     }
   }
-  @media (max-width: 560px) {
-    .funnel-section {
-      padding-top: 24px;
-    }
-    .activation-flow {
-      grid-template-columns: 1fr;
-      gap: 25px;
-    }
-    .activation-flow li {
-      padding-bottom: 0;
-    }
-    .activation-flow h3 {
-      min-height: 0;
-      max-width: none;
-    }
-    .pricing-summary {
+  @media (max-width: 420px) {
+    .launch-example ol {
       flex-direction: column;
-      align-items: start;
-      gap: 8px;
+      gap: 18px;
+    }
+    .launch-example li + li::before {
+      content: '↓';
+      top: auto;
+      right: auto;
+      left: 16px;
+      bottom: calc(100% - 2px);
+      transform: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .campaign-hero {
+      padding: 38px 0;
+    }
+    h1 {
+      font-size: clamp(42px, 9vw, 56px);
+    }
+    .controls-grid {
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+    .controls .section-title {
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .actions {
+      gap: 10px;
+    }
+    .actions .button {
+      padding: 13px 14px;
+      gap: 9px;
     }
   }
 </style>

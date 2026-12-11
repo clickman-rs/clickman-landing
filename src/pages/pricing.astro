@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import { plans, cloud } from '../config';
 ---
 
-<Base title="Start free. Grow with events."
+<Base title="Cloud plans and event allowances"
   ><section class="page-head">
     <div class="eyebrow">CLICKMAN CLOUD / PLANS</div><h1>Cloud plans and event allowances</h1><p>
       A monthly event allowance shared across an organization’s projects.
@@ -25,7 +25,12 @@ import { plans, cloud } from '../config';
               ))}
             </ul>
             <a class="button" href={cloud}>
-              {plan.name === 'Free' ? 'Start free' : 'View upgrade options'} ↗
+              {cloud === '/docs/cloud'
+                ? 'Cloud setup guide'
+                : plan.name === 'Free'
+                  ? 'Start free'
+                  : 'View upgrade options'}{' '}
+              <span aria-hidden="true">{cloud === '/docs/cloud' ? '→' : '↗'}</span>
             </a>
           </>
         </article>

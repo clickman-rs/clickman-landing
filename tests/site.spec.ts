@@ -15,6 +15,7 @@ test('static pages, internal links, metadata and mobile layout are usable', asyn
     '/docs/kotlin',
     '/docs/rust',
     '/docs/segments',
+    '/docs/campaigns',
     '/docs/mcp',
     '/docs/cloud',
     '/docs/privacy',
@@ -132,4 +133,56 @@ test('the actual shared dashboard demo works without backend or mutation access'
   await page.screenshot({ path: 'tmp/demo-mobile.png', fullPage: true });
   expect(errors).toEqual([]);
   expect(writes).toEqual([]);
+});
+
+test('campaign step links and recipient changes show the right outcome without sending anything', async ({
+  page,
+}) => {
+  const writes: string[] = [];
+  page.on('request', (request) => {
+    if (request.method() === 'POST') writes.push(request.url());
+  });
+  await page.goto('/');
+  await page.getByRole('link', { name: /Day 7.*Offer a project checklist/ }).click();
+  const campaign = page.getByRole('region', { name: 'New user onboarding', exact: true });
+  const step = page.getByRole('region', { name: 'Selected step' });
+  const recipient = campaign.getByLabel('Example recipient');
+  await expect(
+    step.getByRole('heading', { name: 'Three steps to your first project' }),
+  ).toBeVisible();
+  await recipient.selectOption('activated');
+  await expect(step).toContainText('already created a project');
+  await expect(step.getByText('Skipped', { exact: true })).toBeInViewport();
+  await page.reload();
+  await expect(step).toContainText('already created a project');
+  await expect(recipient).toHaveValue('activated');
+  await campaign.getByRole('button', { name: /Day 10/ }).click();
+  await expect(step.getByRole('heading', { name: 'How was your first week?' })).toBeVisible();
+  await recipient.selectOption('unsubscribed');
+  await expect(step).toContainText('unsubscribed from the onboarding email stream');
+  await campaign.getByRole('button', { name: /Signup/ }).click();
+  await expect(step.getByRole('heading', { name: 'Welcome to your workspace' })).toBeVisible();
+  await expect(step).toContainText('Would send');
+  await campaign.getByRole('button', { name: /Day 3/ }).click();
+  await expect(step).toContainText('Skip this email');
+  await recipient.selectOption('exploring');
+  await expect(step).toContainText('A little help with your first project');
+  expect(writes).toEqual([]);
+});
+
+test('campaign preview and navigation fit a narrow phone', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto('/');
+  const header = page.getByRole('navigation', { name: 'Main navigation' });
+  await expect(header.getByRole('link', { name: 'Pricing' })).toBeVisible();
+  await page.getByRole('link', { name: /Day 3.*getting-started guide/ }).click();
+  const step = page.getByRole('region', { name: 'Selected step' });
+  await expect(page.getByLabel('Example recipient')).toBeEnabled();
+  await expect(step.getByRole('heading')).toBeInViewport();
+  await page.getByRole('button', { name: /Day 7/ }).focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    step.getByRole('heading', { name: 'Three steps to your first project' }),
+  ).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 });

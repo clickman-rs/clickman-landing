@@ -1,0 +1,173 @@
+---
+import { onboarding } from '../content/onboarding';
+---
+
+<figure class="flow" aria-labelledby="flow-title">
+  <figcaption>
+    <span class="example"><i aria-hidden="true"></i> Example campaign</span>
+    <strong id="flow-title">New user onboarding</strong>
+  </figcaption>
+  <ol>
+    {
+      onboarding.map((step) => (
+        <li>
+          <a href={`/demo?step=${step.key}#campaign`}>
+            <span class="moment">{step.day}</span>
+            <span class="node" aria-hidden="true" />
+            <span class="action">
+              <span class="channel">
+                {step.channel === 'In-app' ? 'In-app message' : step.channel}
+              </span>
+              <span class="action-title">{step.title}</span>
+              <span class="open" aria-hidden="true">
+                →
+              </span>
+            </span>
+          </a>
+        </li>
+      ))
+    }
+  </ol>
+</figure>
+
+<style>
+  .flow {
+    border-radius: 18px;
+    background-color: #30266e;
+    background-image: radial-gradient(#ffffff29 0.8px, transparent 0.9px);
+    background-size: 13px 13px;
+    color: #fff;
+    margin: 0;
+    padding: clamp(21px, 2.7vw, 38px);
+    overflow: hidden;
+  }
+  figcaption {
+    display: grid;
+    gap: 7px;
+    margin-bottom: 23px;
+  }
+  .example,
+  .moment,
+  .channel {
+    font-family: ui-monospace, 'SFMono-Regular', Consolas, monospace;
+  }
+  .example {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 11px;
+    color: #eeeaff;
+  }
+  .example i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #facc15;
+  }
+  figcaption strong {
+    font-size: clamp(23px, 2.2vw, 30px);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+  ol {
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 58px 12px minmax(0, 1fr);
+    align-items: center;
+    column-gap: 12px;
+    position: relative;
+  }
+  li + li {
+    margin-top: 10px;
+  }
+  .node {
+    width: 8px;
+    height: 8px;
+    justify-self: center;
+    border-radius: 50%;
+    background: #cecaec;
+    z-index: 0;
+  }
+  li:not(:last-child) a::before {
+    content: '';
+    position: absolute;
+    left: 76px;
+    top: 50%;
+    height: calc(100% + 10px);
+    border-left: 1px dashed #b6aee8;
+  }
+  li:first-child .node {
+    background: #facc15;
+  }
+  .moment {
+    color: #f3efff;
+    font-size: 12px;
+    white-space: nowrap;
+    text-align: right;
+  }
+  .action {
+    display: grid;
+    position: relative;
+    padding: 10px 35px 11px 15px;
+    gap: 2px;
+    min-height: 58px;
+    align-content: center;
+    background: #f8f7ff;
+    color: #222034;
+    border-radius: 8px;
+    transition: background 0.15s;
+  }
+  li:first-child .action {
+    background: #fff3bb;
+  }
+  .channel {
+    color: #5444a6;
+    font-size: 11px;
+    letter-spacing: 0.025em;
+  }
+  li:first-child .channel {
+    color: #735211;
+  }
+  .action-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+  .open {
+    position: absolute;
+    right: 13px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6551a7;
+  }
+  a:hover .action {
+    background: #e8e3ff;
+  }
+  a:focus-visible {
+    outline-color: #facc15;
+    border-radius: 8px;
+  }
+  @media (max-width: 480px) {
+    .flow {
+      padding: 20px 16px;
+    }
+    li a {
+      grid-template-columns: 50px 10px minmax(0, 1fr);
+      column-gap: 8px;
+    }
+    li:not(:last-child) a::before {
+      left: 63px;
+    }
+    .action {
+      padding-left: 12px;
+    }
+    .action-title {
+      font-size: 14px;
+    }
+  }
+</style>

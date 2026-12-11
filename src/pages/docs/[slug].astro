@@ -66,6 +66,20 @@ const sections = guide.sections.map((section) => ({
       ))
     }
     {
+      guide.slug === 'campaigns' && (
+        <p>
+          <a href="/demo#campaign">Explore the four-step onboarding example →</a>
+        </p>
+      )
+    }
+    {
+      ['segments', 'rust'].includes(guide.slug) && (
+        <p>
+          <a href="/docs/campaigns">Build an onboarding campaign →</a>
+        </p>
+      )
+    }
+    {
       guide.references && (
         <aside aria-label="Official guidance">
           <h2>Official guidance</h2>

@@ -1,4 +1,4 @@
-export const source = 'https://github.com/lockvoid/clickman-server';
+export const source = 'https://github.com/clickman-rs/clickman-server';
 const configuredCloud = import.meta.env.PUBLIC_CLOUD_URL;
 function cloudRegistration(origin?: string) {
   if (!origin) return '/docs/cloud';

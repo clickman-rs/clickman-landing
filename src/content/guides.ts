@@ -10,6 +10,34 @@ export interface Guide {
 }
 export const guides: Guide[] = [
   {
+    slug: 'campaigns',
+    title: 'Build an onboarding campaign',
+    description:
+      'Choose who enters, schedule follow-ups and test the messages your users will receive.',
+    sections: [
+      {
+        title: 'Choose an entry trigger',
+        text: 'In Campaigns, create a draft. For a signup series, choose the registration event your app records. To target an audience such as people who reached a funnel stage, choose entry into a saved segment. Set a lifetime participant limit for a capped offer. Closing enrollment keeps existing participants eligible for later steps.',
+      },
+      {
+        title: 'Add steps and actions',
+        text: 'Choose the entry trigger, another event or a segment for a step. Add a delay to schedule the step relative to its trigger. In this example the welcome appears at signup and follow-up emails are due 3, 7 and 10 days later. Your host can supply conditions such as whether a first project exists. ClickMan checks eligibility again when the action comes due.',
+      },
+      {
+        title: 'Combine actions in a step',
+        text: 'A step can send a message and invoke other actions. For a launch offer, register a credit action in your application and make the in-app confirmation depend on its success. The host posts the credit using the stable operation ID to handle retries. A standalone installation can call a signed webhook.',
+      },
+      {
+        title: 'Create the message templates',
+        text: 'In Templates, choose email or in-app and preview the Liquid variables. Email templates set their From and Reply-To addresses, subject, plain text and optional HTML. Map the project’s marketing stream to Postmark Broadcast in email settings. An in-app template can provide HTML and plain text for a modal or a notification. The Rust SDK receives messages for the signed-in account.',
+      },
+      {
+        title: 'Test a draft and check delivery',
+        text: 'Choose Send test in the template editor with your example variables. Enter a test mailbox for email or the address of a known account for in-app. Test sends run independently of enrollment and product actions. For the campaign itself, use a separate test audience, activate the draft, trigger its entry event and inspect participants, action runs and deliveries in Activity. Marketing email observes consent and stream unsubscribes.',
+      },
+    ],
+  },
+  {
     slug: 'self-host',
     title: 'Run the Rust core',
     description: 'Standalone API, worker and dashboard on your infrastructure.',
@@ -17,7 +45,7 @@ export const guides: Guide[] = [
       {
         title: 'Start with PostgreSQL',
         text: 'Clone clickman-server, create a PostgreSQL database and set DATABASE_URL and CLICKMAN_ADMIN_TOKEN. Build the standalone dashboard with pnpm install --frozen-lockfile and pnpm build. Start the Rust API and worker as separate processes.',
-        code: 'git clone https://github.com/lockvoid/clickman-server.git\ncd clickman-server\npnpm install --frozen-lockfile\npnpm build\ncargo run -p clickman-api\n# In another terminal with the same environment:\ncargo run -p clickman-worker',
+        code: 'git clone https://github.com/clickman-rs/clickman-server.git\ncd clickman-server\npnpm install --frozen-lockfile\npnpm build\ncargo run -p clickman-api\n# In another terminal with the same environment:\ncargo run -p clickman-worker',
       },
       {
         title: 'Choose the analytics store',
@@ -37,12 +65,12 @@ export const guides: Guide[] = [
     slug: 'javascript',
     title: 'Connect the browser SDK',
     description: 'Explicit collection with a persistent IndexedDB queue.',
-    source: 'https://github.com/lockvoid/clickman-js',
+    source: 'https://github.com/clickman-rs/clickman-js',
     sections: [
       {
         title: 'Build the SDK',
         text: 'The JavaScript package is not yet on npm. Build clickman-js from source and serve dist/clickman.js from your application as /vendor/clickman.js. You can also install a locally packed tarball. For a plain script tag, dist/clickman.global.js exposes window.Clickman.',
-        code: 'git clone https://github.com/lockvoid/clickman-js.git\ncd clickman-js\npnpm install --frozen-lockfile\npnpm build\npnpm pack',
+        code: 'git clone https://github.com/clickman-rs/clickman-js.git\ncd clickman-js\npnpm install --frozen-lockfile\npnpm build\npnpm pack',
       },
       {
         title: 'Track an event',
@@ -68,12 +96,12 @@ export const guides: Guide[] = [
     slug: 'swift',
     title: 'Connect the Swift SDK',
     description: 'Native analytics for iOS and macOS, with a persistent SQLite queue.',
-    source: 'https://github.com/lockvoid/clickman-swift',
+    source: 'https://github.com/clickman-rs/clickman-swift',
     sections: [
       {
         title: 'Add the local package',
         text: 'Clone clickman-swift and add the package directory in Xcode, linking the ClickMan product to your app target. Swift Package Manager can use the same local checkout. The library requires Swift 6, iOS 16+ or macOS 13+.',
-        code: 'git clone https://github.com/lockvoid/clickman-swift.git\n# In your app’s Package.swift:\n# .package(path: "../clickman-swift")\n# .product(name: "ClickMan", package: "clickman-swift")',
+        code: 'git clone https://github.com/clickman-rs/clickman-swift.git\n# In your app’s Package.swift:\n# .package(path: "../clickman-swift")\n# .product(name: "ClickMan", package: "clickman-swift")',
       },
       {
         title: 'Record an event',
@@ -95,12 +123,12 @@ export const guides: Guide[] = [
     slug: 'kotlin',
     title: 'Connect the Kotlin SDK',
     description: 'Native Android and JVM libraries, with a persistent SQLite queue.',
-    source: 'https://github.com/lockvoid/clickman-kotlin',
+    source: 'https://github.com/clickman-rs/clickman-kotlin',
     sections: [
       {
         title: 'Build the local libraries',
         text: 'Clone clickman-kotlin and build with JDK 17. Android builds need Android SDK 36; the Android wrapper supports API 28+. Publish both libraries to your local Maven repository, add mavenLocal() to the app’s repositories and use clickman-android for Android. The artifacts are local builds, not a Maven Central download.',
-        code: 'git clone https://github.com/lockvoid/clickman-kotlin.git\ncd clickman-kotlin\n./gradlew -Pandroid=true :clickman:publishToMavenLocal :clickman-android:publishToMavenLocal\n# In your Android app’s dependencies:\n# implementation("com.lockvoid.clickman:clickman-android:0.1.0")',
+        code: 'git clone https://github.com/clickman-rs/clickman-kotlin.git\ncd clickman-kotlin\n./gradlew -Pandroid=true :clickman:publishToMavenLocal :clickman-android:publishToMavenLocal\n# In your Android app’s dependencies:\n# implementation("com.lockvoid.clickman:clickman-android:0.1.0")',
       },
       {
         title: 'Start on Android',
@@ -122,12 +150,12 @@ export const guides: Guide[] = [
     slug: 'rust',
     title: 'Connect the Rust SDK',
     description: 'A persistent SQLite queue that uses your application’s HTTP client and runtime.',
-    source: 'https://github.com/lockvoid/clickman-rust',
+    source: 'https://github.com/clickman-rs/clickman-rust',
     sections: [
       {
         title: 'Add the local crate',
         text: 'Clone clickman-rust and point your application’s Cargo manifest at crates/clickman. The library requires Rust 1.94 or later. This example uses serde_json for event properties. The repository pins its development toolchain.',
-        code: 'git clone https://github.com/lockvoid/clickman-rust.git\n# In your application’s Cargo.toml:\n[dependencies]\nclickman = { path = "../clickman-rust/crates/clickman" }\nserde_json = "1"',
+        code: 'git clone https://github.com/clickman-rs/clickman-rust.git\n# In your application’s Cargo.toml:\n[dependencies]\nclickman = { path = "../clickman-rust/crates/clickman" }\nserde_json = "1"',
       },
       {
         title: 'Open the queue and record an event',
@@ -140,6 +168,10 @@ export const guides: Guide[] = [
         code: '// From your existing async runtime:\nanalytics.send_due().await?;\n// When you want to send the pending queue:\nanalytics.flush().await?;',
       },
       {
+        title: 'Receive in-app campaign messages',
+        text: 'For a signed-in account, start clickman::in_app::Subscription with the host’s releases URL, the app session token and a private SQLite path. The callback receives one delivery at a time. Show the message in the active account and acknowledge it after display. Cancel the subscription on sign-out and scope its receipts to the account and API origin.',
+      },
+      {
         title: 'Configure the transport and queue',
         text: 'Disable redirects and use a finite request timeout in the HTTP adapter. Return the HTTP status and Retry-After header, or an error when no response arrives. Defaults are 20 events or 30 seconds per batch, a 10,000-event queue and 30-day expiry. Use one queue file per endpoint and source key. identify affects later events; reset clears the current identity and traits at logout.',
       },
@@ -148,14 +180,18 @@ export const guides: Guide[] = [
   {
     slug: 'segments',
     title: 'Turn a segment into an action',
-    description: 'Saved audiences and signed, retryable webhooks.',
+    description: 'Use saved audiences to start a campaign or send a signed webhook.',
     sections: [
       {
         title: 'Choose the rule',
         text: 'Save an event audience, a funnel stage, or a delayed missing follow-up. For example: checkout_started with no order_completed after 24 hours. Delayed rules are evaluated by the worker even without a new event.',
       },
       {
-        title: 'Choose the destination',
+        title: 'Use segment entry in a campaign',
+        text: 'In Campaigns, choose the saved segment as the entry trigger. A person who qualifies can enter the campaign and start its first step. Set delays on later steps or choose another tracked event to continue the sequence.',
+      },
+      {
+        title: 'Choose the webhook destination',
         text: 'Create a webhook or Zapier Catch Hook for the segment. Use HTTPS and a signing secret. Cloud stores the endpoint and signing credentials encrypted; self-hosted installations can supply scoped secret references.',
       },
       {
@@ -227,7 +263,7 @@ export const guides: Guide[] = [
       {
         title: 'Build the bridge',
         text: 'The open-source Rust workspace includes a local MCP process. Your MCP client starts it and talks over stdio; Clickman does not need a new public listener or a model provider.',
-        code: 'git clone https://github.com/lockvoid/clickman-server.git\ncd clickman-server\ncargo build --release --locked -p clickman-mcp-server',
+        code: 'git clone https://github.com/clickman-rs/clickman-server.git\ncd clickman-server\ncargo build --release --locked -p clickman-mcp-server',
       },
       {
         title: 'Connect the analytics host',

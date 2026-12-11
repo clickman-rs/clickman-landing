@@ -1,15 +1,63 @@
 ---
 import Base from '../layouts/Base.astro';
+import CampaignTour from '../components/CampaignTour.svelte';
 import Demo from '../components/Demo.svelte';
 ---
 
-<Base title="Explore the dashboard" wide
-  ><section class="page-head">
-    <div class="eyebrow">INTERACTIVE DEMO / EXAMPLE DATA</div><h1>Walk through the numbers</h1><p>
-      A read-only example storefront. Explore activity, retention, funnels and a saved audience. All
-      data is fictional and stays in your browser.
-    </p>
-  </section><div class="demo-frame">
-    <Demo client:only="svelte"><p slot="fallback">Loading the example dashboard…</p></Demo>
-  </div></Base
+<Base
+  title="Campaign and analytics demo"
+  description="Follow a four-step onboarding campaign, change the example recipient and explore a read-only analytics dashboard."
 >
+  <section class="page-head">
+    <h1>Follow an onboarding campaign</h1>
+    <p>
+      Pick a step and change the recipient’s activity to see which messages they would receive. This
+      example runs in your browser using fictional data.
+    </p>
+  </section>
+  <noscript
+    ><p>
+      Enable JavaScript to change the example recipient, or <a href="/docs/campaigns"
+        >read the campaign guide</a
+      >.
+    </p></noscript
+  >
+  <CampaignTour client:load />
+  <p class="demo-links">
+    <a href="/docs/campaigns">Build a campaign like this →</a>
+    <a href="#analytics">Explore the analytics dashboard ↓</a>
+  </p>
+  <section id="analytics" class="analytics-demo" aria-labelledby="analytics-demo-title">
+    <h2 id="analytics-demo-title">Analytics dashboard</h2>
+    <p>
+      Explore activity, retention, funnels and saved audiences in a read-only example storefront.
+    </p>
+    <div class="demo-frame">
+      <Demo client:only="svelte"><p slot="fallback">Loading the example dashboard…</p></Demo>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .demo-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 30px;
+    margin: 19px 0;
+  }
+  .demo-links a {
+    color: var(--color-brand);
+    font-size: 14px;
+    font-weight: 550;
+  }
+  .demo-links a:hover {
+    text-decoration: underline;
+  }
+  .analytics-demo {
+    margin: 65px 0;
+  }
+  .analytics-demo > p {
+    margin: 12px 0 24px;
+    color: var(--color-muted);
+  }
+</style>

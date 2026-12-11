@@ -8,7 +8,7 @@ interface Props {
 }
 const {
   title,
-  description = 'Open-source product analytics for web and native apps. Configure funnels and segments with an AI agent. Run self-hosted or use Clickman Cloud.',
+  description = 'Open-source product analytics and drip campaigns. Use events and segments to schedule email, in-app messages and product actions.',
   wide = false,
 } = Astro.props;
 const path = Astro.url.pathname.replace(/\.html$/, '').replace(/\/+$/, '') || '/';
@@ -19,14 +19,14 @@ const canonical = new URL(path, Astro.site).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{title} — Clickman</title><meta name="description" content={description} />
+    <title>{title} — ClickMan</title><meta name="description" content={description} />
     <meta name="robots" content={indexable ? 'index, follow' : 'noindex, nofollow'} />
     <link rel="canonical" href={canonical} /><link
       rel="icon"
       href="/favicon.svg"
       type="image/svg+xml"
     />
-    <meta property="og:title" content={`${title} — Clickman`} /><meta
+    <meta property="og:title" content={`${title} — ClickMan`} /><meta
       property="og:description"
       content={description}
     />
@@ -36,7 +36,7 @@ const canonical = new URL(path, Astro.site).href;
   <body>
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
-      <a class="wordmark" href="/" aria-label="Clickman home"
+      <a class="wordmark" href="/" aria-label="ClickMan home"
         ><img src="/favicon.svg" alt="" width="28" height="28" />clickman<span class="wordmark-dot"
           >.</span
         ></a
@@ -45,19 +45,24 @@ const canonical = new URL(path, Astro.site).href;
         <a href="/demo">Demo</a><a href="/pricing">Pricing</a><a href="/docs">Docs</a><a
           class="source-link"
           href={source}>GitHub ↗</a
-        ><a class="button small" href={cloud}>Start free <span aria-hidden="true">↗</span></a>
+        ><a class="button small cloud-entry" href={cloud}
+          >{cloud === '/docs/cloud' ? 'Cloud setup' : 'Start free'}
+          <span aria-hidden="true">{cloud === '/docs/cloud' ? '→' : '↗'}</span></a
+        >
       </nav>
     </header>
     <main id="main" class:list={[wide && 'wide']}><slot /></main>
     <footer class="site-footer">
       <div>
         <a class="wordmark" href="/">clickman<span class="wordmark-dot">.</span></a><p>
-          Open-source analytics for web and native apps.
+          Product analytics and drip campaigns for web and native apps.
         </p>
       </div><nav aria-label="Footer">
-        <a href="/docs/self-host">Self-host</a><a href="/#sdks">Client SDKs</a><a
-          href="/docs/privacy">Privacy &amp; GDPR</a
-        ><a href={source}>Source code ↗</a>
+        <a href="/docs/campaigns">Campaigns</a><a href="/pricing">Pricing</a><a
+          href="/docs/self-host">Self-host</a
+        ><a href="/#sdks">Client SDKs</a><a href="/docs/privacy">Privacy &amp; GDPR</a><a
+          href={source}>Source code ↗</a
+        >
       </nav><span class="mono">Rust core · open source</span>
     </footer>
   </body>

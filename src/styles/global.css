@@ -44,9 +44,9 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 1376px;
+  max-width: 1280px;
   margin: auto;
-  padding: 27px 48px;
+  padding: 21px 48px;
   border-bottom: 1px solid var(--color-line);
   gap: 22px;
 }
@@ -119,12 +119,6 @@ main.wide {
   gap: 10px;
   color: var(--color-muted);
 }
-.status-dot {
-  width: 6px;
-  height: 6px;
-  background: var(--color-accent);
-  border-radius: 50%;
-}
 h1 {
   font-size: clamp(46px, 5.4vw, 75px);
   line-height: 1.03;
@@ -150,32 +144,11 @@ p {
 .muted {
   color: var(--color-muted);
 }
-.hero {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(220px, 0.36fr);
-  gap: 40px;
-  align-items: end;
-  padding: 72px 0 50px;
-}
-.hero p {
-  max-width: 600px;
-  font-size: 17px;
-  color: var(--color-muted);
-  margin-bottom: 30px;
-}
 .actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-}
-.hero-native {
-  color: var(--color-brand);
-  white-space: nowrap;
-  text-decoration: underline;
-  text-decoration-color: var(--color-accent);
-  text-decoration-thickness: 0.08em;
-  text-underline-offset: 0.1em;
 }
 .button.accent {
   background: var(--color-accent);
@@ -187,30 +160,6 @@ p {
 .button.secondary:hover {
   background: var(--color-brand-soft);
   border-color: var(--color-brand);
-}
-.hero-note {
-  padding: 28px;
-  border-radius: 12px;
-  background: var(--color-brand);
-  color: white;
-  margin-bottom: 8px;
-}
-.hero-note .mono {
-  color: #dedaff;
-  font-size: 10px;
-}
-.hero-note h2 {
-  font-size: 33px;
-  margin: 25px 0 0;
-}
-.hero-note p {
-  color: #eeecff;
-  font-size: 13px;
-  margin: 15px 0 24px;
-}
-.hero-note a {
-  color: var(--color-accent);
-  font-size: 12px;
 }
 .section {
   padding: 86px 0;
@@ -232,26 +181,6 @@ p {
   color: var(--color-muted);
   font-size: 15px;
   justify-self: end;
-}
-.features {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 35px;
-}
-.feature-number {
-  font-family: ui-monospace, monospace;
-  font-size: 11px;
-  color: var(--color-brand);
-  border: 1px solid var(--color-line);
-  border-radius: 50%;
-  width: 30px;
-  height: 30px;
-  display: grid;
-  place-items: center;
-}
-.features p {
-  font-size: 14px;
-  color: var(--color-muted);
 }
 .choice-grid,
 .plans {
@@ -283,16 +212,6 @@ p {
   padding-left: 18px;
   line-height: 2.1;
   margin: 25px 0;
-}
-.cta {
-  text-align: center;
-  padding: 85px 0 92px;
-}
-.cta h2 {
-  margin-bottom: 29px;
-}
-.cta .actions {
-  justify-content: center;
 }
 .site-footer {
   max-width: 1280px;
@@ -424,17 +343,6 @@ code {
   main {
     padding: 0 25px;
   }
-  .hero {
-    grid-template-columns: 1fr;
-    padding-top: 55px;
-    gap: 20px;
-  }
-  .hero-note {
-    display: none;
-  }
-  .features {
-    gap: 20px;
-  }
   .section-title {
     grid-template-columns: 1fr;
     gap: 15px;
@@ -471,7 +379,16 @@ code {
     flex-shrink: 0;
     margin-left: auto;
   }
-  .site-header nav > a[href='/pricing'] {
+  .site-header nav .cloud-entry {
+    display: none;
+  }
+  .site-header nav > a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 13px;
+  }
+  .site-header nav .source-link {
     display: none;
   }
   .button.small {
@@ -485,26 +402,10 @@ code {
   h1 {
     font-size: clamp(38px, 11.8vw, 47px);
   }
-  .hero {
-    padding-top: 40px;
-    padding-bottom: 36px;
-  }
-  .hero .button {
-    padding: 14px 12px;
-    font-size: 13px;
-    gap: 10px;
-  }
-  .hero p {
-    font-size: 16px;
-  }
-  .features,
   .choice-grid,
   .plans,
   .docs-list {
     grid-template-columns: 1fr;
-  }
-  .features {
-    gap: 30px;
   }
   .section {
     padding: 55px 0;
