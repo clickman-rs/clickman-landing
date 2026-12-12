@@ -16,10 +16,11 @@ pnpm build
 pnpm test
 ```
 
-Node version: `.nvmrc` (22.22.0). Set `SITE_URL` to the actual HTTPS site origin
-and `PUBLIC_CLOUD_URL` to the deployed SaaS origin. Without a site URL the build
-uses `example.invalid` and noindex; without a Cloud origin its CTA opens the
-Cloud setup guide. No unconfigured account provider or deployment is simulated.
+Node version: `.nvmrc` (22.22.0). The build is for `https://clickman.app`, the
+only origin search engines may index. Set `SITE_URL` to another HTTPS origin for
+a staging copy; that copy is noindex and disallows crawling. Set
+`PUBLIC_CLOUD_URL` to the deployed SaaS origin; without it the Cloud CTA opens
+the Cloud setup guide. No unconfigured account provider or deployment is simulated.
 Set `PUBLIC_FREE_EVENT_LIMIT` and `PUBLIC_PAID_EVENT_LIMIT` to the SaaS plan
 catalog when overriding its defaults. Paid currency and amount are shown by
 the configured Stripe checkout; the landing does not invent a price.

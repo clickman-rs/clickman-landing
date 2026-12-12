@@ -22,7 +22,8 @@ function cloudRegistration(origin?: string) {
   return new URL('/register', url).href;
 }
 export const cloud = cloudRegistration(configuredCloud);
-export const indexable = Boolean(import.meta.env.SITE_URL);
+// Only the production site is indexed; a build for any other origin stays hidden.
+export const indexable = new URL(import.meta.env.SITE).origin === 'https://clickman.app';
 export const plans = [
   {
     name: 'Free',

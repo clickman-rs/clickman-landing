@@ -3,7 +3,7 @@ import sitemap from '@astrojs/sitemap';
 import svelte from '@astrojs/svelte';
 import tailwindcss from '@tailwindcss/vite';
 export default defineConfig({
-  site: process.env.SITE_URL ?? 'https://example.invalid',
+  site: process.env.SITE_URL ?? 'https://clickman.app',
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
